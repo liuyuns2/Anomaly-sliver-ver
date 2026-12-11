@@ -48,7 +48,7 @@ constexpr DWORD kAttachProcessAccess =
 // The name is duplicated in src/launcher/hook/nte_game_hook.cpp rather than shared through a header,
 // because that DLL runs inside a process this repository does not own and is deliberately
 // free-standing.
-constexpr wchar_t kLauncherArmedEventName[] = L"Local\\Backlane.NteGameHook.Armed";
+constexpr wchar_t kLauncherArmedEventName[] = L"Local\\Backlane.GameHook.Armed";
 
 // How long capture waits for that signal before falling back to the session's own timing. It only has
 // to cover the hook's startup delay plus injection, so it is far shorter than the discovery budget.
@@ -484,11 +484,13 @@ bool PathIsWithin(
 
 std::set<DWORD> SnapshotLauncherProcessIds(
     const std::filesystem::path& launcher_directory, DWORD& error) noexcept {
-    constexpr std::array<std::wstring_view, 12> launcher_names{
-        L"NTELauncher.exe", L"NTEGame.exe", L"NTEBrowser.exe", L"NTEWebBooster.exe",
-        L"NTEUpdate.exe", L"NTEErrRep.exe",
-        L"NTEGlobalLauncher.exe", L"NTEGlobalGame.exe", L"NTEGlobalBrowser.exe",
-        L"NTEGlobalWebBooster.exe", L"NTEGlobalUpdate.exe", L"NTEGlobalErrRep.exe"};
+    // The root Launcher.exe bootstrap and the versioned launcher and monitor beside it, e.g.
+    // SilverPalaceLauncherGlobal.exe and SilverPalaceMonitorGlobal.exe for the global client.
+    const auto is_launcher_name = [](const std::wstring_view name) {
+        const std::wstring folded = Fold(std::wstring(name));
+        return folded == L"launcher.exe" || folded.starts_with(L"silverpalacelauncher") ||
+            folded.starts_with(L"silverpalacemonitor");
+    };
     std::set<DWORD> result;
     Handle snapshot(CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0));
     if (!snapshot) {
@@ -502,14 +504,7 @@ std::set<DWORD> SnapshotLauncherProcessIds(
         return result;
     }
     do {
-        bool known_launcher{};
-        for (const auto name : launcher_names) {
-            if (_wcsicmp(entry.szExeFile, std::wstring(name).c_str()) == 0) {
-                known_launcher = true;
-                break;
-            }
-        }
-        if (known_launcher && entry.th32ProcessID != GetCurrentProcessId()) {
+        if (is_launcher_name(entry.szExeFile) && entry.th32ProcessID != GetCurrentProcessId()) {
             DWORD open_error{};
             Handle process = OpenProcessWithAccess(
                 entry.th32ProcessID, PROCESS_QUERY_LIMITED_INFORMATION, open_error);
@@ -2936,7 +2931,7 @@ ManualMapLaunchResult LaunchAndManualMapRuntimeCore(
         // created by ACE-BASE.sys, which offers nothing to subscribe to -- but a loop that starts with
         // the launcher would spend most of its life watching a process that is still logging in.
         // Nothing injects a hook while the launcher's auto-start is off, so nothing has to be waited
-        // for: capture polls from the start for the HTGame.exe the player starts from the launcher.
+        // for: capture polls from the start for the game the player starts from the launcher.
         Handle armed;
         if (!options.hook_path.empty()) {
             armed.Reset(CreateEventW(nullptr, TRUE, FALSE, kLauncherArmedEventName));

@@ -541,7 +541,7 @@ std::size_t ReadBoundedText(const wchar_t* text, wchar_t* buffer, std::size_t ca
     PakDirectoryScan scan;
     // Breadth-first walk of the container, bounded on every dimension. Two properties matter:
     //  - breadth-first, because a mount point that is the project root holds `Engine/...` next to
-    //    `HT/Content/...`; depth-first would spend the directory budget inside the deep, unrelated
+    //    `SilverPalace/Content/...`; depth-first would spend the directory budget inside the deep, unrelated
     //    subtree before ever reaching the shallow one the container cares about;
     //  - ownership first, because the platform file's listing merges every mounted container with
     //    the loose file system: a name is only allowed to occupy a candidate slot (and later an open

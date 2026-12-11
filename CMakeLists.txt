@@ -310,8 +310,19 @@ set(BACKLANE_HOST_EN_US_CATALOG_OFFSET 0)
 while(BACKLANE_HOST_EN_US_CATALOG_OFFSET LESS BACKLANE_HOST_EN_US_CATALOG_LENGTH)
     math(EXPR BACKLANE_HOST_EN_US_CATALOG_REMAINING
         "${BACKLANE_HOST_EN_US_CATALOG_LENGTH} - ${BACKLANE_HOST_EN_US_CATALOG_OFFSET}")
+    # Each chunk becomes its own raw string literal, which /utf-8 decodes on its own, so a chunk
+    # must end on a line break: a fixed byte count can cut a multi-byte character in two.
     if(BACKLANE_HOST_EN_US_CATALOG_REMAINING GREATER 8000)
-        set(BACKLANE_HOST_EN_US_CATALOG_CHUNK_LENGTH 8000)
+        string(SUBSTRING "${BACKLANE_HOST_EN_US_CATALOG_JSON}"
+            ${BACKLANE_HOST_EN_US_CATALOG_OFFSET} 8000
+            BACKLANE_HOST_EN_US_CATALOG_WINDOW)
+        string(FIND "${BACKLANE_HOST_EN_US_CATALOG_WINDOW}" "\n"
+            BACKLANE_HOST_EN_US_CATALOG_BREAK REVERSE)
+        if(BACKLANE_HOST_EN_US_CATALOG_BREAK LESS 0)
+            message(FATAL_ERROR "locales/host/en-US.json has a line longer than 8000 bytes")
+        endif()
+        math(EXPR BACKLANE_HOST_EN_US_CATALOG_CHUNK_LENGTH
+            "${BACKLANE_HOST_EN_US_CATALOG_BREAK} + 1")
     else()
         set(BACKLANE_HOST_EN_US_CATALOG_CHUNK_LENGTH
             ${BACKLANE_HOST_EN_US_CATALOG_REMAINING})

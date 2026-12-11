@@ -295,7 +295,7 @@ Folders under `~mods` are read by what they contain, never by their name:
 - a folder that ships `mod.json`, `backlane-source.json` or a cover (`icon` / `cover` / `preview` /
   `thumbnail`) is one mod as well, even when its containers sit in `Paks/` below it;
 - a folder that only holds folders is a category folder, and every mod inside it is listed on its own.
-  `Paks/`, `Content/`, `HT/`, `WindowsNoEditor/`, `LogicMods/`, `Binaries/`, `Data/` and `Config/` are
+  `Paks/`, `Content/`, `SilverPalace/`, `LogicMods/`, `Binaries/`, `Data/` and `Config/` are
   container layout folders: they belong to the mod above them and never become a category.
 
 So `~mods/character/ModB/xxx.pak` is the mod `ModB` inside the category `character`,

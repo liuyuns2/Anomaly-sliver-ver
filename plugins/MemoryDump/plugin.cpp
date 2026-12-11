@@ -308,12 +308,12 @@ void LoadSettings(const Context& context, std::string& output, std::string& name
 std::string ModuleLeafName() {
     std::array<wchar_t, kPathCapacity> wide{};
     const DWORD length = GetModuleFileNameW(nullptr, wide.data(), static_cast<DWORD>(wide.size()));
-    if (length == 0) return "HTGame.exe";
+    if (length == 0) return "SilverPalaceClient-Win64-Shipping.exe";
     std::wstring path(wide.data(), length);
     const auto slash = path.find_last_of(L"\\/");
     const std::wstring leaf = slash == std::wstring::npos ? path : path.substr(slash + 1U);
     std::string narrow = Narrow(leaf);
-    return narrow.empty() ? std::string("HTGame.exe") : narrow;
+    return narrow.empty() ? std::string("SilverPalaceClient-Win64-Shipping.exe") : narrow;
 }
 
 bool DescribeImage(const HMODULE module, std::vector<SectionRecord>& sections,
@@ -505,7 +505,7 @@ void RunDump(Context* context) {
     }
     const auto base = reinterpret_cast<std::uintptr_t>(module);
 
-    std::string module_label("HTGame.exe");
+    std::string module_label("SilverPalaceClient-Win64-Shipping.exe");
     {
         std::array<wchar_t, kPathCapacity> wide{};
         const DWORD length = GetModuleFileNameW(nullptr, wide.data(),
@@ -533,7 +533,7 @@ void RunDump(Context* context) {
         name_prefix = context->file_stem.data();
         out_dir = context->output_path.data();
     }
-    if (name_prefix.empty()) name_prefix = "HTGame_live";
+    if (name_prefix.empty()) name_prefix = "SilverPalace_live";
     if (out_dir.empty()) out_dir = context->default_root.empty() ? "." : context->default_root;
     EnsureDirectory(out_dir);
     char leaf[320]{};
@@ -678,7 +678,7 @@ BacklaneStatusV1 BACKLANE_CALL Load(const BacklaneHostApiV1* host, void** plugin
     }
     std::snprintf(context->output_path.data(), context->output_path.size(), "%s", initial.c_str());
     std::snprintf(context->file_stem.data(), context->file_stem.size(), "%s",
-                  saved_name.empty() ? "HTGame_live" : saved_name.c_str());
+                  saved_name.empty() ? "SilverPalace_live" : saved_name.c_str());
     EnsureDirectory(initial);
     *plugin_context = context.release();
     return backlane::sdk::Ok();

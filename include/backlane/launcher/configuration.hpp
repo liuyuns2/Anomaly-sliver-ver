@@ -13,7 +13,7 @@
 
 namespace backlane::launcher {
 
-enum class NteClient : std::uint8_t {
+enum class GameClient : std::uint8_t {
     MainlandChina,
     Global,
 };
@@ -95,7 +95,7 @@ struct LauncherUpdateSettings final {
 };
 
 struct LauncherConfiguration final {
-    NteClient selected_client{NteClient::MainlandChina};
+    GameClient selected_client{GameClient::MainlandChina};
     LauncherClientConfiguration mainland_china{
         LR"(D:\SilverPalaceLauncherCN\Silver Palace\SilverPalace\Binaries\Win64)",
         LR"(D:\SilverPalaceLauncherCN\Launcher.exe)"};
@@ -118,11 +118,11 @@ struct LauncherConfiguration final {
     LauncherUpdateSettings update;
 
     [[nodiscard]] LauncherClientConfiguration& Selected() noexcept {
-        return selected_client == NteClient::Global ? global : mainland_china;
+        return selected_client == GameClient::Global ? global : mainland_china;
     }
 
     [[nodiscard]] const LauncherClientConfiguration& Selected() const noexcept {
-        return selected_client == NteClient::Global ? global : mainland_china;
+        return selected_client == GameClient::Global ? global : mainland_china;
     }
 };
 
@@ -140,10 +140,8 @@ struct LauncherConfigurationSaveResult final {
     [[nodiscard]] bool Ok() const noexcept { return win32_error == ERROR_SUCCESS; }
 };
 
-// What the launcher bootstrap starts. NTELauncher.exe is only a self-updating bootstrap: the
-// launcher window and the platform pipe server live in the client it starts, and the bootstrap names
-// that client in its own Config\Config.ini.
-struct NteClientLaunchCommand final {
+// What the launcher starts: the official Launcher.exe the player's own shortcut runs.
+struct ClientLaunchCommand final {
     std::filesystem::path executable;
     std::wstring arguments;
     // Set only when no client could be resolved, in which case `executable` is empty. It names what
@@ -152,11 +150,11 @@ struct NteClientLaunchCommand final {
     std::string failure;
 };
 
-[[nodiscard]] NteClientLaunchCommand ResolveClientLaunchCommand(
+[[nodiscard]] ClientLaunchCommand ResolveClientLaunchCommand(
     const std::filesystem::path& launcher_executable);
 
 struct LauncherDiscoveryOptions final {
-    NteClient client{NteClient::MainlandChina};
+    GameClient client{GameClient::MainlandChina};
     std::filesystem::path payload_root;
     std::vector<std::filesystem::path> running_game_executables;
     std::vector<std::filesystem::path> running_launcher_executables;
@@ -175,10 +173,10 @@ struct LauncherDiscoveryOptions final {
     const std::filesystem::path& path,
     const LauncherConfiguration& configuration) noexcept;
 
-[[nodiscard]] bool IsNteGameDirectory(
+[[nodiscard]] bool IsGameDirectory(
     const std::filesystem::path& directory) noexcept;
-[[nodiscard]] bool IsNteLauncherExecutable(
-    const std::filesystem::path& executable, NteClient client) noexcept;
+[[nodiscard]] bool IsLauncherExecutable(
+    const std::filesystem::path& executable, GameClient client) noexcept;
 [[nodiscard]] LauncherClientConfiguration DiscoverLauncherConfiguration(
     const LauncherClientConfiguration& preferred,
     const LauncherDiscoveryOptions& options);

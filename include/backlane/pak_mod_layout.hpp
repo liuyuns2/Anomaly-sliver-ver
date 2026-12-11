@@ -5,7 +5,7 @@
 //  * a folder that directly holds a container is the mod;
 //  * a folder that ships the files a mod is distributed with (`mod.json`, a cover, notes) is the mod;
 //  * a folder of folders is a category when at least one child holds a mod deeper down, unless that
-//    child is named like the container layout the engine expects ("Paks/", "Content/", "HT/"),
+//    child is named like the container layout the engine expects ("Paks/", "Content/", "SilverPalace/"),
 //    which belongs to the mod above it.
 // A folder above a layout folder therefore stays one mod (`MyMod/Paks/x.pak`), a hand-made category
 // folder becomes a category (`角色/ModA/x.pak`, `角色/ModB/Paks/y.pak`), and a mod that replaces two
@@ -24,7 +24,7 @@ inline bool PakModLayoutFolder(std::string_view name) {
     lower.reserve(name.size());
     for (const char c : name)
         lower += (c >= 'A' && c <= 'Z') ? static_cast<char>(c + ('a' - 'A')) : c;
-    for (const std::string_view known : {"paks", "content", "ht", "windowsnoeditor", "logicmods",
+    for (const std::string_view known : {"paks", "content", "silverpalace", "logicmods",
              "paks_mods", "binaries", "data", "config"})
         if (lower == known) return true;
     return false;

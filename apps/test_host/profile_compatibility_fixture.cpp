@@ -217,7 +217,7 @@ int main(int argc, char** argv) {
         backlane::BuildProfile recipe;
         recipe.layout["unchanged"] = 16;
         backlane::ProfileLayoutCandidate first;
-        first.module = L"HTGame.exe"; first.section = ".text";
+        first.module = L"SilverPalaceClient-Win64-Shipping.exe"; first.section = ".text";
         first.pattern = "80 B9 50 2A 00 00 00";
         first.entry = {0x80,0xB9};
         first.values["display"] = 10724;

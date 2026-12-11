@@ -27,8 +27,11 @@ namespace {
 
 constexpr std::uint64_t kMaximumConfigurationBytes = 64U * 1024U;
 constexpr std::wstring_view kGameExecutableName = L"SilverPalaceClient-Win64-Shipping.exe";
-constexpr std::wstring_view kMainlandLauncherExecutableName = L"Launcher.exe";
-constexpr std::wstring_view kGlobalLauncherExecutableName = L"NTEGlobalLauncher.exe";
+// Both clients' official launchers install their root bootstrap as Launcher.exe; the versioned
+// directory beside it holds the real launcher, whose name tells the two clients apart
+// (SilverPalaceLauncherGlobal.exe for the global client).
+constexpr std::wstring_view kLauncherExecutableName = L"Launcher.exe";
+constexpr std::wstring_view kLauncherBinaryPrefix = L"silverpalacelauncher";
 
 // "#rrggbb" is how the theme files spell a colour, so the launcher stores its own colours the same
 // way: a value copied from the settings file drops straight into a theme layout.
@@ -51,11 +54,6 @@ backlane::PlatformUiColor ReadHexColor(const nlohmann::json& object, const char*
     unsigned red{}, green{}, blue{};
     if (std::sscanf(value.c_str(), "%2x%2x%2x", &red, &green, &blue) != 3) return fallback;
     return {red / 255.0f, green / 255.0f, blue / 255.0f, 1.0f};
-}
-
-std::wstring_view LauncherExecutableName(const NteClient client) noexcept {
-    return client == NteClient::Global
-        ? kGlobalLauncherExecutableName : kMainlandLauncherExecutableName;
 }
 
 class RegistryKey final {
@@ -97,6 +95,34 @@ bool IsRegularFile(const std::filesystem::path& path) noexcept {
     std::error_code error;
     const bool regular = std::filesystem::is_regular_file(path, error);
     return regular && !error;
+}
+
+// Which client a launcher directory belongs to, read from the versioned launcher binary installed
+// one level below it. Launcher.exe alone is too common a name to identify the game: other vendors'
+// launchers use it too.
+std::optional<GameClient> LauncherInstallClient(const std::filesystem::path& directory) {
+    std::error_code error;
+    for (std::filesystem::directory_iterator version(directory, error), end;
+         !error && version != end; version.increment(error)) {
+        if (!version->is_directory(error) || error) {
+            error.clear();
+            continue;
+        }
+        std::error_code inner;
+        for (std::filesystem::directory_iterator file(version->path(), inner);
+             !inner && file != std::filesystem::directory_iterator{}; file.increment(inner)) {
+            if (!file->is_regular_file(inner) || inner) {
+                inner.clear();
+                continue;
+            }
+            const std::wstring name = Fold(file->path().filename().wstring());
+            if (name.starts_with(kLauncherBinaryPrefix) && name.ends_with(L".exe")) {
+                return name.find(L"global") != std::wstring::npos
+                    ? GameClient::Global : GameClient::MainlandChina;
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 std::string WideUtf8(const std::wstring_view value) {
@@ -197,23 +223,20 @@ std::filesystem::path ExecutableFromCommand(std::wstring value) {
     return std::filesystem::path(value);
 }
 
-bool LooksLikeNte(const std::wstring_view value) {
+bool LooksLikeSilverPalace(const std::wstring_view value) {
     const std::wstring folded = Fold(std::wstring(value));
-    return folded.find(L"neverness") != std::wstring::npos ||
-        folded == L"\u7570\u74b0" || folded == L"\u5f02\u73af" ||
-        folded.find(L"ntegloballauncher") != std::wstring::npos ||
-        folded.find(L"nte global launcher") != std::wstring::npos ||
-        folded.find(L"ntelauncher") != std::wstring::npos ||
-        folded.find(L"nte launcher") != std::wstring::npos;
+    return folded.find(L"silverpalace") != std::wstring::npos ||
+        folded.find(L"silver palace") != std::wstring::npos ||
+        folded.find(L"\u767d\u94f6\u4e4b\u57ce") != std::wstring::npos ||
+        folded.find(L"\u767d\u9280\u4e4b\u57ce") != std::wstring::npos;
 }
 
 void CollectAppPath(
-    SystemLocations& result, const HKEY hive, const REGSAM registry_view,
-    const NteClient client) {
+    SystemLocations& result, const HKEY hive, const REGSAM registry_view) {
     RegistryKey key;
     const std::wstring subkey =
         L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" +
-        std::wstring(LauncherExecutableName(client));
+        std::wstring(kLauncherExecutableName);
     if (RegOpenKeyExW(
             hive, subkey.c_str(), 0, KEY_READ | registry_view, key.Put()) != ERROR_SUCCESS) {
         return;
@@ -228,7 +251,7 @@ void CollectAppPath(
 
 void CollectUninstallLocations(
     SystemLocations& result, const HKEY hive, const REGSAM registry_view,
-    const NteClient client) {
+    const GameClient client) {
     RegistryKey uninstall;
     if (RegOpenKeyExW(
             hive, L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall", 0,
@@ -250,19 +273,16 @@ void CollectUninstallLocations(
         }
         const auto display_name = ReadRegistryString(entry.Get(), L"DisplayName");
         const auto display_icon = ReadRegistryString(entry.Get(), L"DisplayIcon");
-        if ((!display_name || !LooksLikeNte(*display_name)) &&
-            (!display_icon || !LooksLikeNte(*display_icon))) {
+        if ((!display_name || !LooksLikeSilverPalace(*display_name)) &&
+            (!display_icon || !LooksLikeSilverPalace(*display_icon))) {
             continue;
         }
         const bool steam_install = std::wstring_view(name.data(), length).starts_with(L"Steam App ");
-        if (steam_install && client != NteClient::Global) continue;
-        if (display_icon && NameEquals(ExecutableFromCommand(*display_icon),
-                LauncherExecutableName(client == NteClient::Global
-                    ? NteClient::MainlandChina : NteClient::Global))) continue;
+        if (steam_install && client != GameClient::Global) continue;
         if (const auto location = ReadRegistryString(entry.Get(), L"InstallLocation")) {
             result.roots.emplace_back(*location);
             // Some Steam uninstall entries have a garbled installation basename.
-            // The registered title is another candidate, validated by HTGame.exe below.
+            // The registered title is another candidate, validated by the game executable below.
             if (steam_install && display_name &&
                 std::filesystem::path(*display_name).filename() == std::filesystem::path(*display_name)) {
                 result.roots.push_back(std::filesystem::path(*location).parent_path() / *display_name);
@@ -270,7 +290,7 @@ void CollectUninstallLocations(
         }
         if (display_icon) {
             const auto executable = ExecutableFromCommand(*display_icon);
-            if (NameEquals(executable, LauncherExecutableName(client))) {
+            if (NameEquals(executable, kLauncherExecutableName)) {
                 result.launcher_executables.push_back(executable);
             } else if (!executable.empty()) {
                 result.roots.push_back(executable.parent_path());
@@ -297,19 +317,18 @@ std::optional<std::filesystem::path> EnvironmentPath(const wchar_t* name) {
 void AddNamedRoots(
     std::vector<std::filesystem::path>& roots, const std::filesystem::path& parent) {
     if (parent.empty()) return;
-    constexpr std::array<std::wstring_view, 6> names{
-        L"NevernessToEverness", L"Neverness to Everness", L"NTE",
-        L"Games\\NevernessToEverness", L"Games\\Neverness to Everness",
-        L"Hotta\\NevernessToEverness",
+    constexpr std::array<std::wstring_view, 4> names{
+        L"SilverPalaceLauncherGoogle", L"SilverPalaceLauncherGlobal", L"SilverPalaceLauncherCN",
+        L"SilverPalaceLauncher",
     };
     for (const auto name : names) roots.push_back(parent / name);
 }
 
-SystemLocations CollectSystemLocations(const NteClient client) {
+SystemLocations CollectSystemLocations(const GameClient client) {
     SystemLocations result;
     for (const HKEY hive : {HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}) {
-        CollectAppPath(result, hive, KEY_WOW64_64KEY, client);
-        CollectAppPath(result, hive, KEY_WOW64_32KEY, client);
+        CollectAppPath(result, hive, KEY_WOW64_64KEY);
+        CollectAppPath(result, hive, KEY_WOW64_32KEY);
         CollectUninstallLocations(result, hive, KEY_WOW64_64KEY, client);
         CollectUninstallLocations(result, hive, KEY_WOW64_32KEY, client);
     }
@@ -356,18 +375,18 @@ void AddAncestors(
 std::optional<std::filesystem::path> FindGameDirectory(
     const std::vector<std::filesystem::path>& roots,
     const std::filesystem::path& excluded_directory) {
-    constexpr std::array<std::wstring_view, 9> candidates{
-        L"", L"HTGame\\Binaries\\Win64", L"Game\\HTGame\\Binaries\\Win64",
-        L"Games\\HTGame\\Binaries\\Win64", L"HT\\Binaries\\Win64",
-        L"Client\\WindowsNoEditor\\HT\\Binaries\\Win64",
-        L"NevernessToEverness\\HTGame\\Binaries\\Win64",
-        L"Neverness to Everness\\HTGame\\Binaries\\Win64",
-        L"NTE\\HTGame\\Binaries\\Win64",
+    // Relative to the launcher's install root: the global launcher installs the game under
+    // Game\Silver Palace Google, the mainland one under Silver Palace.
+    constexpr std::array<std::wstring_view, 5> candidates{
+        L"", L"SilverPalace\\Binaries\\Win64",
+        L"Game\\Silver Palace Google\\SilverPalace\\Binaries\\Win64",
+        L"Game\\Silver Palace\\SilverPalace\\Binaries\\Win64",
+        L"Silver Palace\\SilverPalace\\Binaries\\Win64",
     };
     for (const auto& root : roots) {
         for (const auto relative : candidates) {
             const auto directory = relative.empty() ? root : root / relative;
-            if (PathKey(directory) != PathKey(excluded_directory) && IsNteGameDirectory(directory))
+            if (PathKey(directory) != PathKey(excluded_directory) && IsGameDirectory(directory))
                 return directory.lexically_normal();
         }
     }
@@ -375,20 +394,10 @@ std::optional<std::filesystem::path> FindGameDirectory(
 }
 
 std::optional<std::filesystem::path> FindLauncherExecutable(
-    const std::vector<std::filesystem::path>& roots, const NteClient client) {
-    constexpr std::array<std::wstring_view, 7> parents{
-        L"", L"Launcher", L"NevernessToEverness", L"Neverness to Everness",
-        L"NTE", L"Games\\NevernessToEverness", L"Games\\Neverness to Everness",
-    };
+    const std::vector<std::filesystem::path>& roots, const GameClient client) {
     for (const auto& root : roots) {
-        for (const auto parent : parents) {
-            const auto executable = parent.empty()
-                ? root / LauncherExecutableName(client)
-                : root / parent / LauncherExecutableName(client);
-            if (IsNteLauncherExecutable(executable, client)) {
-                return executable.lexically_normal();
-            }
-        }
+        const auto executable = root / kLauncherExecutableName;
+        if (IsLauncherExecutable(executable, client)) return executable.lexically_normal();
     }
     return std::nullopt;
 }
@@ -450,7 +459,7 @@ LauncherConfigurationLoadResult LoadLauncherConfiguration(
             read_client("global", result.configuration.global);
             result.configuration.selected_client =
                 document.value("selectedClient", std::string{}) == "global"
-                    ? NteClient::Global : NteClient::MainlandChina;
+                    ? GameClient::Global : GameClient::MainlandChina;
             // A configuration written before the launcher had a theme carries no name
             // and keeps the default the struct declares.
             if (document.contains("theme") && document.at("theme").is_string()) {
@@ -552,7 +561,7 @@ LauncherConfigurationSaveResult SaveLauncherConfiguration(
         };
         const nlohmann::json document{
             {"schemaVersion", 2},
-            {"selectedClient", configuration.selected_client == NteClient::Global
+            {"selectedClient", configuration.selected_client == GameClient::Global
                 ? "global" : "mainlandChina"},
             {"theme", configuration.theme},
             {"language", configuration.language},
@@ -630,7 +639,7 @@ LauncherConfigurationSaveResult SaveLauncherConfiguration(
     return result;
 }
 
-bool IsNteGameDirectory(const std::filesystem::path& directory) noexcept {
+bool IsGameDirectory(const std::filesystem::path& directory) noexcept {
     try {
         return !directory.empty() && IsRegularFile(directory / kGameExecutableName);
     } catch (...) {
@@ -638,11 +647,12 @@ bool IsNteGameDirectory(const std::filesystem::path& directory) noexcept {
     }
 }
 
-bool IsNteLauncherExecutable(
-    const std::filesystem::path& executable, const NteClient client) noexcept {
+bool IsLauncherExecutable(
+    const std::filesystem::path& executable, const GameClient client) noexcept {
     try {
-        return NameEquals(executable, LauncherExecutableName(client)) &&
-            IsRegularFile(executable);
+        return NameEquals(executable, kLauncherExecutableName) &&
+            IsRegularFile(executable) &&
+            LauncherInstallClient(executable.parent_path()) == client;
     } catch (...) {
         return false;
     }
@@ -653,10 +663,10 @@ LauncherClientConfiguration DiscoverLauncherConfiguration(
     const LauncherDiscoveryOptions& options) {
     LauncherClientConfiguration result;
     if (PathKey(preferred.game_directory) != PathKey(options.other_game_directory) &&
-        IsNteGameDirectory(preferred.game_directory)) {
+        IsGameDirectory(preferred.game_directory)) {
         result.game_directory = preferred.game_directory.lexically_normal();
     }
-    if (IsNteLauncherExecutable(preferred.launcher_executable, options.client)) {
+    if (IsLauncherExecutable(preferred.launcher_executable, options.client)) {
         result.launcher_executable = preferred.launcher_executable.lexically_normal();
     }
 
@@ -685,7 +695,7 @@ LauncherClientConfiguration DiscoverLauncherConfiguration(
         }
     }
     for (const auto& executable : launcher_executables) {
-        if (IsNteLauncherExecutable(executable, options.client)) {
+        if (IsLauncherExecutable(executable, options.client)) {
             if (result.launcher_executable.empty()) {
                 result.launcher_executable = executable.lexically_normal();
             }
@@ -717,9 +727,9 @@ LauncherClientConfiguration DiscoverLauncherConfiguration(
     return result;
 }
 
-NteClientLaunchCommand ResolveClientLaunchCommand(
+ClientLaunchCommand ResolveClientLaunchCommand(
     const std::filesystem::path& launcher_executable) {
-    NteClientLaunchCommand command;
+    ClientLaunchCommand command;
     if (launcher_executable.empty()) {
         command.failure = "no launcher executable was selected";
         return command;

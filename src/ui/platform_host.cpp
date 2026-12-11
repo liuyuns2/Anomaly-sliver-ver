@@ -2368,7 +2368,7 @@ private:
         Services,
         Hooks,
         Memory,
-        NteProfile,
+        Ue5Profile,
     };
 
     enum class DeveloperPluginTab : std::uint8_t {
@@ -2499,7 +2499,7 @@ private:
         switch (route) {
         case Route::Plugins: return Text(backlane::MessageId::ShellRoutePlugins);
         case Route::Ue5Compatibility:
-            return Text(backlane::MessageId::ShellRouteNteCompatibility);
+            return Text(backlane::MessageId::ShellRouteUe5Compatibility);
         case Route::Diagnostics: return Text(backlane::MessageId::ShellRouteDiagnostics);
         case Route::Settings: return Text(backlane::MessageId::ShellRouteSettings);
         }
@@ -2564,16 +2564,16 @@ private:
         return Text(backlane::MessageId::CommonUnknown);
     }
 
-    const char* NteLevelName(backlane::Ue5CompatibilityLevel level) const noexcept {
+    const char* Ue5LevelName(backlane::Ue5CompatibilityLevel level) const noexcept {
         switch (level) {
         case backlane::Ue5CompatibilityLevel::Unknown:
             return Text(backlane::MessageId::CommonUnknown);
         case backlane::Ue5CompatibilityLevel::CoreOnly:
-            return Text(backlane::MessageId::NteLevelCoreOnly);
+            return Text(backlane::MessageId::Ue5LevelCoreOnly);
         case backlane::Ue5CompatibilityLevel::Partial:
-            return Text(backlane::MessageId::NteLevelPartial);
+            return Text(backlane::MessageId::Ue5LevelPartial);
         case backlane::Ue5CompatibilityLevel::Supported:
-            return Text(backlane::MessageId::NteLevelSupported);
+            return Text(backlane::MessageId::Ue5LevelSupported);
         }
         return Text(backlane::MessageId::CommonUnknown);
     }
@@ -2858,7 +2858,7 @@ private:
                 snapshot.ue5_compatibility = backlane::BuildUe5CompatibilitySnapshot(
                     {}, {}, {}, std::move(services));
                 snapshot.ue5_compatibility.reason =
-                    "NTE compatibility provider is not published by this host";
+                    "UE5 compatibility provider is not published by this host";
             }
             RecordPerformance(PlatformUiPerformanceStage::Ue5CompatibilitySnapshot, phase_started);
         } else {
@@ -6658,8 +6658,8 @@ private:
         case DeveloperPanel::Services: return Text(backlane::MessageId::DeveloperPanelServices);
         case DeveloperPanel::Hooks: return Text(backlane::MessageId::DeveloperPanelHooks);
         case DeveloperPanel::Memory: return Text(backlane::MessageId::DeveloperPanelMemory);
-        case DeveloperPanel::NteProfile:
-            return Text(backlane::MessageId::DeveloperPanelNteProfile);
+        case DeveloperPanel::Ue5Profile:
+            return Text(backlane::MessageId::DeveloperPanelUe5Profile);
         }
         return Text(backlane::MessageId::DeveloperPanelPlugins);
     }
@@ -6671,7 +6671,7 @@ private:
             case DeveloperPanel::Services: DrawServices(); break;
             case DeveloperPanel::Hooks: DrawHooks(); break;
             case DeveloperPanel::Memory: DrawMemory(); break;
-            case DeveloperPanel::NteProfile: DrawDeveloperUe5Compatibility(); break;
+            case DeveloperPanel::Ue5Profile: DrawDeveloperUe5Compatibility(); break;
             }
         };
         const auto draw_content_panel = [this, &draw_content] {
@@ -6692,7 +6692,7 @@ private:
             if (backlane::glass::BeginCombo("##developer-panel", DeveloperPanelLabel(developer_panel_))) {
                 constexpr std::array<DeveloperPanel, 5> panels{
                     DeveloperPanel::Plugins, DeveloperPanel::Services, DeveloperPanel::Hooks,
-                    DeveloperPanel::Memory, DeveloperPanel::NteProfile};
+                    DeveloperPanel::Memory, DeveloperPanel::Ue5Profile};
                 for (const DeveloperPanel panel : panels) {
                     ImGui::PushID(static_cast<int>(panel));
                     if (ImGui::Selectable(DeveloperPanelLabel(panel), developer_panel_ == panel)) {
@@ -6709,7 +6709,7 @@ private:
 
         constexpr std::array<DeveloperPanel, 5> panels{
             DeveloperPanel::Plugins, DeveloperPanel::Services, DeveloperPanel::Hooks,
-            DeveloperPanel::Memory, DeveloperPanel::NteProfile};
+            DeveloperPanel::Memory, DeveloperPanel::Ue5Profile};
         BeginCardChild("PlatformDeveloperRail", ImVec2(Scaled(168.0f), 0.0f), 8.0f);
         std::size_t panel_index = static_cast<std::size_t>(
             std::ranges::find(panels, developer_panel_) - panels.begin());
@@ -7023,11 +7023,11 @@ private:
 
     void DrawDeveloperUe5Compatibility() {
         const auto& compatibility = model_.Snapshot().ue5_compatibility;
-        ImGui::TextUnformatted(Text(backlane::MessageId::ShellRouteNteCompatibility));
+        ImGui::TextUnformatted(Text(backlane::MessageId::ShellRouteUe5Compatibility));
         ImGui::TextDisabled("%s", Text(backlane::MessageId::DeveloperExactBuildHint));
         ImGui::Separator();
         const std::array<std::string_view, 1> level_arguments{
-            NteLevelName(compatibility.level)};
+            Ue5LevelName(compatibility.level)};
         const std::string level = Format(backlane::MessageId::DeveloperLevel, level_arguments);
         ImGui::TextUnformatted(level.c_str());
         const std::string_view reason = compatibility.reason.empty()
@@ -7846,7 +7846,7 @@ private:
         case SettingsSection::Advanced:
             row("advanced.developer_mode", Text(backlane::MessageId::SettingsDeveloperMode),
                 Text(backlane::MessageId::SettingsDeveloperModeHint),
-                "services hooks memory nte", [&] {
+                "services hooks memory ue5", [&] {
                     backlane::glass::Switch("##value", &values.advanced_developer_mode);
                 });
             row("advanced.detailed_performance_diagnostics",
@@ -8744,7 +8744,7 @@ private:
             route = Route::Diagnostics;
             if (developer_mode_) {
                 model_.State().diagnostics_tab = DiagnosticTab::Developer;
-                developer_panel_ = DeveloperPanel::NteProfile;
+                developer_panel_ = DeveloperPanel::Ue5Profile;
             } else {
                 model_.State().diagnostics_tab = DiagnosticTab::Overview;
             }

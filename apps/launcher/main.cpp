@@ -289,8 +289,8 @@ enum class ProcessAnnounce { Never, Always, OnChange };
 enum class LauncherHotkey { Menu, HideAll };
 
 struct LauncherSnapshot final {
-    backlane::launcher::NteClient selected_client{
-        backlane::launcher::NteClient::MainlandChina};
+    backlane::launcher::GameClient selected_client{
+        backlane::launcher::GameClient::MainlandChina};
     std::filesystem::path game_directory;
     std::filesystem::path launcher_executable;
     backlane::launcher::ProxyInstallationStatus proxy;
@@ -431,8 +431,8 @@ std::filesystem::path GameHookLibrary() {
 }
 
 // Auto-starting the official client is off. The launcher is started the way its own shortcut starts
-// it, and the player presses start game in the window that opens, so capture waits for the HTGame.exe
-// that press produces. Everything auto-starting needs -- resolving the client out of the bootstrap's
+// it, and the player presses start game in the window that opens, so capture waits for the
+// SilverPalaceClient-Win64-Shipping.exe that press produces. Everything auto-starting needs -- resolving the client out of the bootstrap's
 // update section and injecting the hook -- stays compiled behind this switch, but the hook library is
 // no longer built or shipped, so turning it back on also means building it again.
 constexpr bool kAutoStartOfficialClient = false;
@@ -732,9 +732,9 @@ public:
         {
             std::scoped_lock lock(state_mutex_);
             if (state_.busy) return;
-            if (backlane::launcher::IsNteGameDirectory(directory)) {
+            if (backlane::launcher::IsGameDirectory(directory)) {
                 auto& other_client = configuration_.selected_client ==
-                        backlane::launcher::NteClient::Global
+                        backlane::launcher::GameClient::Global
                     ? configuration_.mainland_china
                     : configuration_.global;
                 if (PathsEqual(directory, other_client.game_directory)) {
@@ -844,7 +844,7 @@ public:
         });
     }
 
-    void SelectClient(const backlane::launcher::NteClient client) {
+    void SelectClient(const backlane::launcher::GameClient client) {
         {
             std::scoped_lock lock(state_mutex_);
             if (state_.busy || configuration_.selected_client == client) return;
@@ -880,15 +880,14 @@ public:
             }
             backlane::DisableRestrictedPakMods(LauncherModsDirectory(Snapshot()));
             backlane::launcher::ManualMapLaunchOptions options;
-            // NTELauncher.exe is what the player's own shortcut starts: it opens the launcher window,
-            // and the press of its start button is what creates HTGame.exe.
+            // Launcher.exe is what the player's own shortcut starts: it opens the launcher window,
+            // and the press of its start button is what creates SilverPalaceClient-Win64-Shipping.exe.
             options.launcher_path = launcher;
             options.working_directory = launcher.parent_path();
             if constexpr (kAutoStartOfficialClient) {
-                // NTELauncher.exe is only the self-updating bootstrap. The launcher window and the
-                // platform pipe server live in the client it starts, so that client is started
-                // directly: it is the process that has to stay hidden, and it is the one that spawns
-                // HTGame.exe.
+                // When the official launcher is only a self-updating bootstrap, the launcher window
+                // lives in the client it starts, so that client is started directly: it is the
+                // process that has to stay hidden, and it is the one that spawns the game.
                 const auto command =
                     backlane::launcher::ResolveClientLaunchCommand(launcher);
                 if (command.executable.empty()) {
@@ -1274,7 +1273,7 @@ private:
             std::scoped_lock lock(state_mutex_);
             game_directories.push_back(state_.game_directory);
             game_directories.push_back(
-                configuration_.selected_client == backlane::launcher::NteClient::Global
+                configuration_.selected_client == backlane::launcher::GameClient::Global
                     ? configuration_.mainland_china.game_directory
                     : configuration_.global.game_directory);
         }
@@ -1422,28 +1421,28 @@ private:
 
     void InitializePathsImpl() {
         const auto loaded = backlane::launcher::LoadLauncherConfiguration(configuration_path_);
-        const auto mainland_launcher_processes =
+        // Both clients' launchers are named Launcher.exe; discovery keeps the one whose install
+        // belongs to the client being discovered.
+        const auto launcher_processes =
             backlane::launcher::EnumerateAttachableProcesses(L"Launcher.exe");
-        const auto global_launcher_processes =
-            backlane::launcher::EnumerateAttachableProcesses(L"NTEGlobalLauncher.exe");
         auto configuration = loaded.configuration;
         if (!configuration.mainland_china.game_directory.empty() &&
             PathsEqual(configuration.mainland_china.game_directory, configuration.global.game_directory)) {
             // Older discovery could save the same running game for both clients.
-            const bool keep_mainland = backlane::launcher::IsNteLauncherExecutable(
+            const bool keep_mainland = backlane::launcher::IsLauncherExecutable(
                 configuration.mainland_china.launcher_executable,
-                backlane::launcher::NteClient::MainlandChina) ||
-                !backlane::launcher::IsNteLauncherExecutable(configuration.global.launcher_executable,
-                    backlane::launcher::NteClient::Global);
+                backlane::launcher::GameClient::MainlandChina) ||
+                !backlane::launcher::IsLauncherExecutable(configuration.global.launcher_executable,
+                    backlane::launcher::GameClient::Global);
             (keep_mainland ? configuration.global : configuration.mainland_china).game_directory.clear();
         }
         const auto discover = [this, &configuration](
-                                  const backlane::launcher::NteClient client,
+                                  const backlane::launcher::GameClient client,
                                   const auto& launcher_processes) {
             backlane::launcher::LauncherDiscoveryOptions options;
             options.client = client;
             options.payload_root = payload_root_;
-            options.other_game_directory = client == backlane::launcher::NteClient::Global
+            options.other_game_directory = client == backlane::launcher::GameClient::Global
                 ? configuration.mainland_china.game_directory : configuration.global.game_directory;
             for (const auto& process : launcher_processes) {
                 if (!process.executable_path.empty()) {
@@ -1451,14 +1450,14 @@ private:
                 }
             }
             return backlane::launcher::DiscoverLauncherConfiguration(
-                client == backlane::launcher::NteClient::Global
+                client == backlane::launcher::GameClient::Global
                     ? configuration.global : configuration.mainland_china,
                 options);
         };
         configuration.mainland_china = discover(
-            backlane::launcher::NteClient::MainlandChina, mainland_launcher_processes);
+            backlane::launcher::GameClient::MainlandChina, launcher_processes);
         configuration.global = discover(
-            backlane::launcher::NteClient::Global, global_launcher_processes);
+            backlane::launcher::GameClient::Global, launcher_processes);
         // A launcher that stores no language yet follows the one its runtime ini already names,
         // which is what an installation upgraded from an older build has. From here on the
         // configuration owns the value and the ini is only the seed.
@@ -1499,13 +1498,13 @@ private:
     void ReconcileRelatedPathsImpl() {
         backlane::launcher::LauncherClientConfiguration preferred;
         std::filesystem::path other_game_directory;
-        backlane::launcher::NteClient client{};
+        backlane::launcher::GameClient client{};
         {
             std::scoped_lock lock(state_mutex_);
             preferred.game_directory = state_.game_directory;
             preferred.launcher_executable = state_.launcher_executable;
             client = configuration_.selected_client;
-            other_game_directory = client == backlane::launcher::NteClient::Global
+            other_game_directory = client == backlane::launcher::GameClient::Global
                 ? configuration_.mainland_china.game_directory : configuration_.global.game_directory;
         }
         backlane::launcher::LauncherDiscoveryOptions options;
@@ -2536,11 +2535,10 @@ std::optional<std::filesystem::path> ChooseGameDirectory(
     return result;
 }
 
-// The file name the selected client's official launcher ships under. The two installs are separate programs
-// with separate launchers, so a label that names one of them has to name the one this client actually starts.
-const char* ClientLauncherFileName(const backlane::launcher::NteClient client) noexcept {
-    return client == backlane::launcher::NteClient::Global
-        ? "NTEGlobalLauncher.exe" : "Launcher.exe";
+// The file name the selected client's official launcher ships under. Both clients install it as
+// Launcher.exe; the two installs stay separate programs, told apart by the launcher beside it.
+const char* ClientLauncherFileName(const backlane::launcher::GameClient) noexcept {
+    return "Launcher.exe";
 }
 
 
@@ -2593,7 +2591,7 @@ std::string Format(
 
 std::optional<std::filesystem::path> ChooseLauncherExecutable(
     HWND owner, const std::filesystem::path& current,
-    const backlane::launcher::NteClient client, const backlane::Translator& translator) {
+    const backlane::launcher::GameClient client, const backlane::Translator& translator) {
     ComPtr<IFileOpenDialog> dialog;
     if (FAILED(CoCreateInstance(
             CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER,
@@ -2607,10 +2605,9 @@ std::optional<std::filesystem::path> ChooseLauncherExecutable(
     }
     const std::wstring executable_filter = Utf8Wide(
         translator.Text(backlane::MessageId::LauncherDialogExecutableFilter));
-    const wchar_t* launcher_name = client == backlane::launcher::NteClient::Global
-        ? L"NTEGlobalLauncher.exe" : L"Launcher.exe";
-    const wchar_t* launcher_label = client == backlane::launcher::NteClient::Global
-        ? L"NTE Global Launcher" : L"NTE Launcher";
+    const wchar_t* launcher_name = L"Launcher.exe";
+    const wchar_t* launcher_label = client == backlane::launcher::GameClient::Global
+        ? L"Silver Palace Global Launcher" : L"Silver Palace Launcher";
     const COMDLG_FILTERSPEC filters[]{
         {launcher_label, launcher_name},
         {executable_filter.c_str(), L"*.exe"},
@@ -2618,7 +2615,7 @@ std::optional<std::filesystem::path> ChooseLauncherExecutable(
     static_cast<void>(dialog->SetFileTypes(
         static_cast<UINT>(std::size(filters)), filters));
     const std::wstring title = Utf8Wide(Format(
-        translator, backlane::MessageId::LauncherDialogNteLauncher,
+        translator, backlane::MessageId::LauncherDialogLauncher,
         {ClientLauncherFileName(client)}));
     dialog->SetTitle(title.c_str());
     if (!current.empty()) {
@@ -2865,11 +2862,11 @@ void DrawModes(
     client_options.padding_x = 26.0f;
     client_options.scale = g_launcher_dpi_scale;
     client_options.disabled_mask = snapshot.busy ? 0b11U : 0U;
-    int client = snapshot.selected_client == backlane::launcher::NteClient::Global ? 1 : 0;
+    int client = snapshot.selected_client == backlane::launcher::GameClient::Global ? 1 : 0;
     if (backlane::glass::SegmentedControl("launcher-client", clients, client, client_options)) {
         controller.SelectClient(client == 1
-            ? backlane::launcher::NteClient::Global
-            : backlane::launcher::NteClient::MainlandChina);
+            ? backlane::launcher::GameClient::Global
+            : backlane::launcher::GameClient::MainlandChina);
     }
     // A release this launcher can install is worth saying on the band, which is the one row that is
     // on screen in every mode. Clicking it asks the same question the automatic check asks -- the
@@ -3369,16 +3366,11 @@ bool LauncherGameRunning() {
 std::filesystem::path LauncherDefaultModsDirectory(const LauncherSnapshot& snapshot) {
     const auto& root = snapshot.game_directory;
     if (root.empty()) return {};
-    std::error_code error;
-    const std::array<std::filesystem::path, 4> candidates{
-        root / L"Client" / L"WindowsNoEditor" / L"HT" / L"Content" / L"Paks",
-        root / L"WindowsNoEditor" / L"HT" / L"Content" / L"Paks",
-        root / L"HT" / L"Content" / L"Paks",
-        root.lexically_normal().parent_path().parent_path() / L"Content" / L"Paks"};
-    for (const auto& candidate : candidates) {
-        if (std::filesystem::is_directory(candidate, error)) return candidate / L"~mods";
-    }
-    return candidates[0] / L"~mods";
+    // The game directory is SilverPalace\Binaries\Win64; its containers sit in SilverPalace\Content\Paks.
+    // A trailing separator leaves an empty last element that would cost one of the two steps up.
+    auto win64 = root.lexically_normal();
+    if (!win64.has_filename()) win64 = win64.parent_path();
+    return win64.parent_path().parent_path() / L"Content" / L"Paks" / L"~mods";
 }
 
 
@@ -3496,7 +3488,7 @@ std::filesystem::path LauncherModsDirectory(const LauncherSnapshot& snapshot,
 
 struct LauncherModSettingsCache final {
     std::filesystem::path game_directory;
-    backlane::launcher::NteClient client{backlane::launcher::NteClient::MainlandChina};
+    backlane::launcher::GameClient client{backlane::launcher::GameClient::MainlandChina};
     double refreshed_at{};
     bool initialized{};
     bool compatibility{true};
@@ -5215,10 +5207,10 @@ std::string LauncherUrlEncode(const std::string& text) {
     return out;
 }
 
-// NTE on GameBanana is game 23012 and the service forces 15 records per page (391 mods at the
-// time of writing). The launcher loads one page at a time and filters locally, because the API
+// The retained browser still points at the previous game's GameBanana category (game 23012); no
+// Silver Palace source is configured yet. The service forces 15 records per page. The launcher loads one page at a time and filters locally, because the API
 // ignores the search parameter on this endpoint.
-constexpr int kNteGameBananaGameId = 23012;
+constexpr int kGameBananaGameId = 23012;
 
 
 std::filesystem::path LauncherThumbCacheDirectory() {
@@ -5465,12 +5457,12 @@ bool LauncherLoadGbPage(const int page, const std::string& query, const std::str
             : "&_aFilters%5BGeneric_Category%5D=" + category_id;
         path_text = "/apiv13/Mod/Index?_nPage=" + std::to_string(page) +
             "&_nPerpage=15&_aFilters%5BGeneric_Game%5D=" +
-            std::to_string(kNteGameBananaGameId) + sort_arg + category_arg;
+            std::to_string(kGameBananaGameId) + sort_arg + category_arg;
     } else {
         // apiv13 search sorts by relevance (`_sOrder=best_match`; other values are rejected) and
         // returns like/view counts, which apiv11 omits.
         path_text = "/apiv13/Util/Search/Results?_sOrder=best_match&_idGameRow=" +
-            std::to_string(kNteGameBananaGameId) + "&_sSearchString=" + LauncherUrlEncode(query) +
+            std::to_string(kGameBananaGameId) + "&_sSearchString=" + LauncherUrlEncode(query) +
             "&_csvFields=name&_nPage=" + std::to_string(page);
     }
     const std::wstring path(path_text.begin(), path_text.end());
@@ -5506,7 +5498,7 @@ bool LauncherLoadGbPage(const int page, const std::string& query, const std::str
             }
         }
         // Check the content-rating flag, explicit NSFW flag, and an NSFW
-        // category name (root or sub) — the category is what most NTE mods rely on.
+        // category name (root or sub) — the category is what most mods rely on.
         {
             const auto contains_nsfw = [](const nlohmann::json& node) {
                 if (!node.is_object()) return false;
@@ -5515,8 +5507,8 @@ bool LauncherLoadGbPage(const int page, const std::string& query, const std::str
                     [](const unsigned char c) { return static_cast<char>(std::tolower(c)); });
                 return name.find("nsfw") != std::string::npos;
             };
-            // `_bHasContentRatings` is the only signal NTE actually populates: the dedicated NSFW
-            // flags are empty there, and no mod sits in an "nsfw" category.
+            // `_bHasContentRatings` is the only signal the previous game's category actually populates:
+            // the dedicated NSFW flags are empty there, and no mod sits in an "nsfw" category.
             item.mature = record.value("_bHasNsfwContent", false) ||
                 record.value("_bIsNsfw", false) ||
                 record.value("_bHasContentRatings", false);
@@ -7610,12 +7602,12 @@ void DrawLaunchMode(
     const LauncherSnapshot& snapshot, const backlane::Translator& translator) {
     static int launch_mode = 0;
 
-    ImGui::TextUnformatted(Text(translator, backlane::MessageId::LauncherSectionNteLauncher));
-    DrawReadOnlyPath("##NteLauncherDirectory", snapshot.launcher_executable.parent_path(), 38.0f, translator);
+    ImGui::TextUnformatted(Text(translator, backlane::MessageId::LauncherSectionLauncher));
+    DrawReadOnlyPath("##LauncherDirectory", snapshot.launcher_executable.parent_path(), 38.0f, translator);
     ImGui::SameLine();
-    const std::string choose_label = Format(translator, backlane::MessageId::LauncherChooseNteLauncher,
+    const std::string choose_label = Format(translator, backlane::MessageId::LauncherChooseLauncher,
         {ClientLauncherFileName(snapshot.selected_client)});
-    if (IconButton("choose-nte-launcher", 0xe838, choose_label.c_str(), !snapshot.busy)) {
+    if (IconButton("choose-launcher", 0xe838, choose_label.c_str(), !snapshot.busy)) {
         if (const auto selected = ChooseLauncherExecutable(
                 window, snapshot.launcher_executable, snapshot.selected_client, translator)) {
             controller.SelectLauncherExecutable(*selected);

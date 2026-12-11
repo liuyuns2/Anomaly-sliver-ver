@@ -249,8 +249,8 @@ Launcher「管理模組」和遊戲內 Mod 管理都有「按資料夾分組」�
 - 直接含 `.pak` / `.utoc` 的資料夾是一個模組
 - 含 `mod.json`、`backlane-source.json` 或封面圖（`icon` / `cover` / `preview` / `thumbnail`）的資料夾
   也是一個模組，即使容器在它下面的 `Paks/` 裡
-- 只含子資料夾的資料夾是分類資料夾，裡面每個模組各自列出，`Paks/`、`Content/`、`HT/`、
-  `WindowsNoEditor/`、`LogicMods/`、`Binaries/`、`Data/`、`Config/` 是容器佈局目錄，屬於它上面那個
+- 只含子資料夾的資料夾是分類資料夾，裡面每個模組各自列出，`Paks/`、`Content/`、`SilverPalace/`、
+  `LogicMods/`、`Binaries/`、`Data/`、`Config/` 是容器佈局目錄，屬於它上面那個
   模組，不會被當成分類
 
 於是 `~mods/角色A/ModB/xxx.pak` 是「角色A」分類下的模組 `ModB`；`~mods/ModB/Paks/xxx.pak` 仍然只是
