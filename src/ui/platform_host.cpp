@@ -7218,6 +7218,8 @@ private:
             return Text(backlane::MessageId::SettingsEnglish);
         case backlane::LanguagePreference::ZhCn:
             return Text(backlane::MessageId::SettingsSimplifiedChinese);
+        case backlane::LanguagePreference::ZhTw:
+            return Text(backlane::MessageId::SettingsTraditionalChinese);
         }
         return Text(backlane::MessageId::CommonUnknown);
     }
@@ -7491,12 +7493,14 @@ private:
                 Text(backlane::MessageId::SettingsLanguageHint), "locale language", [&] {
                     if (backlane::glass::BeginCombo(
                             "##value", LanguagePreferenceLabel(values.interface_language))) {
-                        constexpr std::array<backlane::LanguagePreference, 3> options{
+                        constexpr std::array<backlane::LanguagePreference, 4> options{
                             backlane::LanguagePreference::Auto,
                             backlane::LanguagePreference::EnUs,
-                            backlane::LanguagePreference::ZhCn};
-                        constexpr std::array<std::string_view, 3> ids{
-                            "language-auto", "language-en-us", "language-zh-cn"};
+                            backlane::LanguagePreference::ZhCn,
+                            backlane::LanguagePreference::ZhTw};
+                        constexpr std::array<std::string_view, 4> ids{
+                            "language-auto", "language-en-us", "language-zh-cn",
+                            "language-zh-tw"};
                         for (std::size_t index = 0; index < options.size(); ++index) {
                             const std::string option = backlane::StableDisplayLabel(
                                 LanguagePreferenceLabel(options[index]), ids[index]);

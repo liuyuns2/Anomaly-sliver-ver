@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-TW",
+  "messages": {
+    "window.title": "AES 金鑰",
+    "plugin.description": "採集 Silver Palace 已註冊的資源金鑰，匯出 GUID 與金鑰對應，逐包列出缺少或驗證失敗的金鑰",
+    "label.scope": "採集本地 PAK/IoStore 容器所需金鑰，包含已下載資源",
+    "label.summary": "資源包：{0} | 金鑰 GUID：{1} | 不同金鑰：{2}",
+    "label.coverage": "驗證通過：{0} | 缺少金鑰：{1} | 未加密：{2}",
+    "label.missing_guids": "缺少金鑰的 GUID：{0}",
+    "label.remote_source": "遠端資源金鑰在帳號登入後、角色進入世界前下發",
+    "label.errors": "未驗證：{0} | 金鑰無效：{1} | 讀取/格式/掃描錯誤：{2}",
+    "label.provider_error": "金鑰查詢不可用：{0}",
+    "label.export_error": "匯出/採集錯誤：{0}",
+    "label.output": "輸出目錄：Backlane/state/plugins/backlane.aes-keys/",
+    "label.files": "aes-keys.json | aes-report.json | missing-keys.csv",
+    "label.polling": "每秒檢查缺少金鑰，每 30 秒重新掃描本地資源",
+    "label.unresolved": "需要處理的資源包（缺少金鑰的排在前面）",
+    "label.package": "{0} | {1} | GUID：{2}",
+    "label.detail": "詳情：{0}",
+    "action.refresh": "重新掃描資源並重試金鑰查詢",
+    "action.export": "匯出金鑰和資源包報告",
+    "status.collecting": "正在採集並驗證資源索引…",
+    "status.complete": "發現的本地容器均已驗證通過或未加密",
+    "status.partial": "採集尚不完整，請查看下方未解決的資源包",
+    "status.exported": "匯出已儲存，採集到新金鑰時會自動更新",
+    "status.missing": "缺少金鑰",
+    "status.invalid": "金鑰驗證失敗",
+    "status.unverified": "已採集金鑰，缺少可驗證索引",
+    "status.error": "讀取或格式錯誤"
+  }
+}

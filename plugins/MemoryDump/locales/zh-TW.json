@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-TW",
+  "messages": {
+    "plugin.description": "一鍵匯出執行中遊戲模組的完整記憶體映像：原始鏡像、節表按虛擬位址重映射的可反組譯副本，以及一份中繼資料記錄",
+    "window.title": "記憶體轉儲",
+    "label.module": "模組",
+    "label.size": "映像大小",
+    "label.output": "匯出目錄",
+    "label.filename": "檔名字首",
+    "action.choose_folder": "選擇目錄",
+    "action.dump": "匯出模組映像",
+    "status.idle": "就緒",
+    "status.running": "正在轉儲：{0}",
+    "status.done": "完成，耗時 {0}，原始鏡像：{1}",
+    "status.failed": "失敗：{0}"
+  }
+}
