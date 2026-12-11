@@ -4,10 +4,10 @@
 
 ## 設計原則
 
-1. Bootstrap、Runtime、渲染、UE5 整合與外掛宿主是彼此獨立的**所有權域**
+1. Bootstrap、Runtime、渲染、UE5 整合與插件宿主是彼此獨立的**所有權域**
 2. Runtime 核心**與遊戲無關**；建置專用的簽章、偏移與 validator 屬於配接器 Profile
 3. 每個長生命週期資源只有**一個所有者**，並參與確定性的、相依反序的關停
-4. 公開外掛介面是**純 C ABI**；C++ 實作型別不跨越 DLL 邊界
+4. 公開插件介面是**純 C ABI**；C++ 實作型別不跨越 DLL 邊界
 5. 遊戲回呼與渲染回呼有不同的**執行緒親和性**，絕不經由同一條回呼路徑驅動
 6. 一次推進一個可測試模組；倉庫只暴露**一個**當前契約，不保留舊 ABI / Manifest / 協定配接層
 
@@ -37,25 +37,25 @@ flowchart TD
 
 | 層 | 擁有 | 不得相依 |
 | --- | --- | --- |
-| Bootstrap | 系統 DLL 轉發、runtime 探索、啟動請求 | 設定、掃描、Hook、外掛、UI |
-| Runtime 核心 | `RuntimeSession`、生命週期狀態、service graph、停止傳播 | UE5 符號、D3D12 細節、外掛實作 |
-| 平台服務 | 模組、記憶體、檔案、日誌、worker 原語 | 遊戲專用語意、外掛策略 |
-| 外掛宿主 | Catalog、相容性、狀態機、Scope、熱重新載入 | D3D12 後端、固定遊戲位址 |
-| Repository / 更新 | 簽章 index、有界 bundle、staging、rollback | 遊戲物件、渲染提交、外掛回呼 |
-| 渲染 / 輸入 / UI | 交換鏈生命週期、輸入路由、UI 服務 | 外掛探索、套件 I/O、遊戲更新排程 |
-| UE5 配接器 | 引擎通用查詢、遊戲執行緒錨點、Profile 選擇與 Feature Gate | 遊戲專用欄位、外掛管理 |
-| 外掛 | 外掛自有狀態與回呼 | 內部標頭檔、service graph 變更、runtime 單例 |
+| Bootstrap | 系統 DLL 轉發、runtime 探索、啟動請求 | 設定、掃描、Hook、插件、UI |
+| Runtime 核心 | `RuntimeSession`、生命週期狀態、service graph、停止傳播 | UE5 符號、D3D12 細節、插件實作 |
+| 平台服務 | 模組、記憶體、檔案、日誌、worker 原語 | 遊戲專用語意、插件策略 |
+| 插件宿主 | Catalog、相容性、狀態機、Scope、熱重新載入 | D3D12 後端、固定遊戲位址 |
+| Repository / 更新 | 簽章 index、有界 bundle、staging、rollback | 遊戲物件、渲染提交、插件回呼 |
+| 渲染 / 輸入 / UI | 交換鏈生命週期、輸入路由、UI 服務 | 插件探索、套件 I/O、遊戲更新排程 |
+| UE5 配接器 | 引擎通用查詢、遊戲執行緒錨點、Profile 選擇與 Feature Gate | 遊戲專用欄位、插件管理 |
+| 插件 | 插件自有狀態與回呼 | 內部標頭檔、service graph 變更、runtime 單例 |
 
 ## 執行緒域
 
-所有公開回呼都標註**唯一親和性**；Dispatch 任務攜帶 owner、generation、取消狀態與 in-flight lease；Runtime 程式碼在持有 service graph、外掛 catalog 或 hook manager 鎖時，**不得**呼叫外掛程式碼
+所有公開回呼都標註**唯一親和性**；Dispatch 任務攜帶 owner、generation、取消狀態與 in-flight lease；Runtime 程式碼在持有 service graph、插件 catalog 或 hook manager 鎖時，**不得**呼叫插件程式碼
 
 | 域 | 主要工作 | 禁止工作 |
 | --- | --- | --- |
-| Bootstrap | 在 loader lock 之外解析並啟動 runtime | 長迴圈與外掛回呼 |
-| Lifecycle | 服務 / 外掛狀態轉換、reload 提交、停止 | 直接存取遊戲物件或渲染提交 |
+| Bootstrap | 在 loader lock 之外解析並啟動 runtime | 長迴圈與插件回呼 |
+| Lifecycle | 服務 / 插件狀態轉換、reload 提交、停止 | 直接存取遊戲物件或渲染提交 |
 | Game | UE5 tick 與 world 事件 | 套件掃描與同步檔案 I/O |
-| Render | D3D12 提交、UI 繪製、紋理上傳 | DLL 載入、外掛探索、遊戲更新 |
+| Render | D3D12 提交、UI 繪製、紋理上傳 | DLL 載入、插件探索、遊戲更新 |
 | Worker | 雜湊、掃描、解析、壓縮、背景運算 | 僅在 game/render 執行緒有效的指標 |
 | Diagnostics | 解析請求與擷取快照 | 直接 game/render 變更（應改用 dispatch） |
 
@@ -76,21 +76,21 @@ Core 在 `BacklaneStart` 內、啟動任何服務或 Hook 前取得按 PID 命�
 不能另建一個立即 join、卻沒有連接呼叫者停止請求的執行緒，否則視窗消失後舊任務仍會捕獲下一次啟動的遊戲
 取消在開始映射前生效；已經執行的遠端引導必須完成並回傳結果，不能因視窗關閉而釋放其仍在使用的映像
 
-每個外掛 generation 取得一個宿主建立的 `PluginScope`，它記錄該外掛的每一項宿主資源（訂閱、任務、Hook、命令、UI 回呼、紋理、Patch、IPC 端點）；解除安裝流程：
+每個插件 generation 取得一個宿主建立的 `PluginScope`，它記錄該插件的每一項宿主資源（訂閱、任務、Hook、命令、UI 回呼、紋理、Patch、IPC 端點）；解除安裝流程：
 
 1. 停止新回呼並取消排隊任務；
 2. 以相依安全的順序回收資源；
 3. 等待仍持有當前 generation lease 的回呼；
-4. 呼叫外掛 `stop` / `unload`；
+4. 呼叫插件 `stop` / `unload`；
 5. 僅當 ledger 與 in-flight 計數均為空時才解除安裝 DLL
 
-若 drain 逾時，該 generation 被 **quarantine**，其 DLL 保持映射——執行已被 unmap 的外掛程式碼，比保留一個被隔離的模組更危險
+若 drain 逾時，該 generation 被 **quarantine**，其 DLL 保持映射——執行已被 unmap 的插件程式碼，比保留一個被隔離的模組更危險
 
 ## ABI 邊界
 
 已安裝 SDK 使用定寬整數欄位、C 相容結構、函式表、string view 與 opaque handle；它**排除** STL 容器、C++ 例外、RTTI 物件、內部類別與所有權模糊的記憶體
 
-外掛 ABI 保留一個很小的生命週期核心，並透過 `query_service` 取得彼此獨立版本化的服務表；消費者在讀取一張表前先校驗 `struct_size` 與 `service_version`；跨外掛呼叫使用 `backlane.ipc`，其資源繫結到外掛 ID 與 generation；細節見 [API 參考](../api-reference/README.md)
+插件 ABI 保留一個很小的生命週期核心，並透過 `query_service` 取得彼此獨立版本化的服務表；消費者在讀取一張表前先校驗 `struct_size` 與 `service_version`；跨插件呼叫使用 `backlane.ipc`，其資源繫結到插件 ID 與 generation；細節見 [API 參考](../api-reference/README.md)
 
 ## 原始碼佈局
 
@@ -144,9 +144,9 @@ Game\Binaries\Win64\
 - ABI Snapshot 凍結 Windows x64 佈局與回呼類型
 - 新服務顯式宣告相依與執行緒親和性
 - 新的遊戲位址需要 Build Profile 與 validator
-- 新的外掛可見資源需要 Scope-ledger 登記與拆除
+- 新的插件可見資源需要 Scope-ledger 登記與拆除
 - Present / Draw 路徑不得掃描套件、載入 DLL 或驅動遊戲更新
 
 ## 設計決策
 
-上文的[設計原則](#設計原則)與各層邊界即是本專案的核心架構決策：單一所有權、遊戲無關的 Runtime 核心、純 C ABI、執行緒域分離、單一當前契約；新增服務、遊戲位址或外掛可見資源時，須遵守對應的[架構檢查](#架構檢查)
+上文的[設計原則](#設計原則)與各層邊界即是本專案的核心架構決策：單一所有權、遊戲無關的 Runtime 核心、純 C ABI、執行緒域分離、單一當前契約；新增服務、遊戲位址或插件可見資源時，須遵守對應的[架構檢查](#架構檢查)

@@ -26,7 +26,7 @@
 | （無參數） | 建置 Runtime、Tools、SDK target，並安裝可直接部署的執行套件 |
 | `fixtures` | 額外建置開發夾具（例如 `backlane-platform-preview`） |
 | `symbols` | 額外產生 linker PDB 並暫存 Symbols 元件，只用於本機除錯 |
-| `testplugins` | 保留測試外掛建置與安裝開關，當前未登記遊戲專用測試外掛；開發夾具使用 `fixtures` |
+| `testplugins` | 保留測試插件建置與安裝開關，當前未登記遊戲專用測試插件；開發夾具使用 `fixtures` |
 | `package` | 額外把 Tools、SDK（開啟 `symbols` 時含 Symbols）安裝到 `.build\windows-vs2022\package`，與發布打包一致 |
 
 參數可以組合，例如 `.\build.cmd fixtures package`；開發夾具與 PDB 都不屬於發布的
@@ -60,15 +60,15 @@ cmake --install .build\windows-vs2022 --config RelWithDebInfo `
 
 `backlane-platform-preview.exe` 屬於開發夾具，需要先開啟 `BACKLANE_BUILD_TEST_FIXTURES`
 （`.\build.cmd fixtures`）；開啟後直接執行它，可以在獨立程序透過與遊戲內相同的 Platform 與
-PluginManager 路徑預覽和除錯介面與外掛
+PluginManager 路徑預覽和除錯介面與插件
 預覽視窗的原生選單列提供綠色（`#00FF00`）、白色預設與自訂取色，控制項不佔用預覽畫布
 「視窗」選單提供「始終置頂」開關，預覽可從工作列和 Win+Tab 切換
 預設綠色且不置頂，關閉視窗正常退出時將選擇儲存到 `backlane.ini` 的
 `[Preview] BackgroundColor` 和 `AlwaysOnTop`
 
-預覽目錄的外掛直接同步 `GameRuntime` 安裝清單，包含外掛 DLL、manifest、本地化與資源，
+預覽目錄的插件直接同步 `GameRuntime` 安裝清單，包含插件 DLL、manifest、本地化與資源，
 不包含 `NO_RELEASE` 範例或 `TestPlugins` 測試套件；建置預覽 target 時會重新整理這些檔案，並移除
-已不在安裝清單中的預覽外掛套件；已有的 `backlane.ini`、設定和執行狀態會保留
+已不在安裝清單中的預覽插件套件；已有的 `backlane.ini`、設定和執行狀態會保留
 僅更新預覽時使用：
 
 ```powershell
@@ -94,7 +94,7 @@ pwsh -NoProfile -File .\tools\package_release.ps1 `
 
 | 元件 ZIP | 內容 |
 | --- | --- |
-| **Runtime** | 代理、Core、設定、bundled Profile、預設內建外掛套件；開發者測試外掛套件不屬於發布內容（見 `build.cmd testplugins`） |
+| **Runtime** | 代理、Core、設定、bundled Profile、預設內建插件套件；開發者測試插件套件不屬於發布內容（見 `build.cmd testplugins`） |
 | **SDK** | 標頭檔、CMake 套件、五個範例（原始碼 + 獨立 CMake 工程） |
 | **Tools** | 六個正式命令列工具 |
 
@@ -110,10 +110,10 @@ attestation；PDB 不屬於發布內容：預設建置不產生 PDB，需要本�
 | --- | --- |
 | `backlane-cli.exe` | 診斷客戶端（命名管道） |
 | `backlane-inspect.exe` | 離線檢查客戶端 |
-| `backlane-plugin.exe` | 外掛套件校驗與組裝（`validate` / `pack`） |
+| `backlane-plugin.exe` | 插件套件校驗與組裝（`validate` / `pack`） |
 | `backlane-profile.exe` | Build / Profile 校驗與離線 `fingerprint` |
 | `backlane-abi-snapshot.exe` | ABI 基線產生與校驗 |
-| `backlane-test-host.exe` | 無遊戲的外掛 fixture 宿主 |
+| `backlane-test-host.exe` | 無遊戲的插件 fixture 宿主 |
 
 `BacklaneLauncher.exe` 隨 Runtime 分發；`backlane-platform-preview.exe` 屬於開發夾具，只在 `build.cmd fixtures` 之後出現在建置目錄中
 
@@ -121,4 +121,4 @@ attestation；PDB 不屬於發布內容：預設建置不產生 PDB，需要本�
 
 - [架構概覽](architecture.md)
 - [貢獻指南](contributing.md)
-- [外掛開發](plugin-development.md)
+- [插件開發](plugin-development.md)

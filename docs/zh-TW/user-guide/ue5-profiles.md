@@ -9,7 +9,7 @@
 ## Profile 是什麼
 
 一個 Profile 記錄簽章、節區、結構偏移，以及每個 Feature 相依哪些符號
-Runtime 用它定位 `GWorld`、`GObjects`、`FNamePool` 和 Game Tick，然後按已驗證的 Feature 向外掛提供 UE5 服務
+Runtime 用它定位 `GWorld`、`GObjects`、`FNamePool` 和 Game Tick，然後按已驗證的 Feature 向插件提供 UE5 服務
 
 Profile 目錄（相對於 `Backlane\`，見 [`[Profiles]` 設定](configuration.md#profiles)）：
 
@@ -78,23 +78,23 @@ CLI `ue` 的符號結果增加
 不影響已通過校驗的解析結果
 學習與恢復在啟動解析期間執行，停止請求會中止後續工作；單次底層節區掃描仍為同步呼叫
 
-外掛簽章保留在外掛原有位置
+插件簽章保留在插件原有位置
 現有 `backlane.interop.signature` v1 介面使用同一恢復器，
-學習記錄分別放在各外掛 state 目錄的 `signature-knowledge/signatures.json`，無需修改外掛、
+學習記錄分別放在各插件 state 目錄的 `signature-knowledge/signatures.json`，無需修改插件、
 manifest 或 SDK，也無需遷入總 Profile
 Game/Render 回呼不執行學習、恢復或狀態檔案 I/O
 
 這是基於已有指令證據的恢復，無法涵蓋任意函數重寫
-v1 不能修改已編譯外掛中的偏移常數；
+v1 不能修改已編譯插件中的偏移常數；
 v2 只更新明確宣告且通過物件來源、存取寬度、對齊和一致性驗證的欄位，其他佈局仍可能需要人工適配
 
 ## Feature 降級
 
 如果沒有作用中 Profile，或某些符號、佈局、ABI 校驗失敗：
 
-- Core、UI、Diagnostics 以及不相依遊戲適配的外掛**照常運作**
+- Core、UI、Diagnostics 以及不相依遊戲適配的插件**照常運作**
 - 相依失效符號的 Adapter 服務按 **Feature** 保持 `unavailable`
-- 宣告這些服務為 `optional` 的外掛仍能載入，只是對應功能不可用
+- 宣告這些服務為 `optional` 的插件仍能載入，只是對應功能不可用
 
 在管理介面的 **Diagnostics > Developer > UE5 Compatibility**，或用 CLI 的 `ue` 命令，可以查看作用中 Profile、符號解析結果和 Feature Matrix
 
@@ -112,7 +112,7 @@ v2 只更新明確宣告且通過物件來源、存取寬度、對齊和一致�
 - **Profile 不會與 Build identity 自動匹配** 實機驗證可以記錄當時的 fingerprint，但這個標記不是執行時相容門
 - **mutation 服務更嚴格** 修改類服務（如玩家傳送）只在其引擎 ABI / 反射、相依簽章與 Game-thread gate 同時通過時才發布，且禁止 Pawn-vtable fallback
 單次實機驗證不構成跨版本支援
-- **Profile 或 Feature 校驗失敗**時，Core、UI、Diagnostics 和不相依遊戲適配的外掛仍可使用
+- **Profile 或 Feature 校驗失敗**時，Core、UI、Diagnostics 和不相依遊戲適配的插件仍可使用
 
 ## 相關
 

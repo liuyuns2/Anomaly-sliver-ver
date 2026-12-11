@@ -4,7 +4,7 @@
 
 # Backlane 暗巷
 
-**穩定、靈活、開放的《白銀之城》外掛平台**
+**穩定、靈活、開放的《白銀之城》插件平台**
 
 <a href="https://discord.gg/tfeh8QQ9Vy"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Backlane Discord" /></a>
 
@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="docs/user-guide/README.md">使用者文件</a> ·
-  <a href="docs/user-guide/third-party-plugins.md">第三方外掛</a> ·
+  <a href="docs/user-guide/third-party-plugins.md">第三方插件</a> ·
   <a href="docs/developer-guide/README.md">開發者文件</a> ·
   <a href="docs/api-reference/README.md">API 參考</a> ·
   <a href="docs/user-guide/quickstart.md">快速上手</a>
@@ -34,7 +34,7 @@
 ## ⚠️ 免責聲明與風險提示
 
 > [!NOTE]
-> Backlane 是**面向研究、診斷與外掛開發**的工具，不得用於作弊行為。
+> Backlane 是**面向研究、診斷與插件開發**的工具，不得用於作弊行為。
 > 記憶體讀寫、hook、patch、實體掃描會修改或讀取其他程序的執行狀態，可能導致遊戲崩潰、資料損毀或帳號封鎖。
 > 日誌、崩潰傾印、Profile 資料與診斷包**可能包含敏感資訊**，分享前請審查並去識別化。
 
@@ -57,45 +57,45 @@
 ## ✨ 功能介紹
 
 - 🚀 **安裝與更新**：解壓縮 Runtime，開啟啟動器用注入模式直接附加到遊戲，不往遊戲目錄寫入任何檔案；也保留代理模式，後續版本能在啟動器裡直接更新。
-- 🪟 **遊戲內管理介面**：按 `Insert` 開啟中文或英文介面，統一管理外掛的啟用、停用、重新載入與設定。
-- 🌐 **第三方外掛下載**：在 **Plugins > 可用** 中瀏覽和安裝社群外掛，在 **更新** 中升級，也可以自行加入可信外掛來源。
-- 🔌 **實用內建外掛**：隨包提供 4 個內建外掛，涵蓋系統與影格效能狀態列、DLL 載入、模組傾印與資源金鑰診斷，全部預設關閉、按需啟用。
-- 🧩 **開放外掛框架**：提供純 C ABI v1 SDK 和統一 V1 服務，外掛工程無需依賴 Runtime 原始碼或 C++ ABI。
+- 🪟 **遊戲內管理介面**：按 `Insert` 開啟中文或英文介面，統一管理插件的啟用、停用、重新載入與設定。
+- 🌐 **第三方插件下載**：在 **Plugins > 可用** 中瀏覽和安裝社群插件，在 **更新** 中升級，也可以自行加入可信插件來源。
+- 🔌 **實用內建插件**：隨包提供 4 個內建插件，涵蓋系統與影格效能狀態列、DLL 載入、模組傾印與資源金鑰診斷，全部預設關閉、按需啟用。
+- 🧩 **開放插件框架**：提供純 C ABI v1 SDK 和統一 V1 服務，插件工程無需依賴 Runtime 原始碼或 C++ ABI。
 - 🔍 **記憶體分析與開發工具**：支援檢視程序模組、PE 節區和記憶體區域，並提供位元組簽章掃描、離線 TestHost 等開發工具。
 
-### 🔌 內建外掛
+### 🔌 內建插件
 
-執行包內提供 **4 個**內建外掛，全部預設關閉、按需啟用。每個外掛的完整說明見[內建外掛](docs/zh-TW/user-guide/built-in-plugins.md)。
+執行包內提供 **4 個**內建插件，全部預設關閉、按需啟用。每個插件的完整說明見[內建插件](docs/zh-TW/user-guide/built-in-plugins.md)。
 
 **介面與資訊顯示**
 
-| 外掛 | 作用 |
+| 插件 | 作用 |
 | --- | --- |
 | **狀態列** | 液態玻璃狀態列：影格率、1% Low、時間、CPU/記憶體/GPU 佔用、頻率、溫度與功耗 |
 
 **開發者工具**
 
-| 外掛 | 作用 |
+| 插件 | 作用 |
 | --- | --- |
-| **DLL Loader** | 載入設定的原生 DLL，並隨外掛生命週期釋放載入參照 |
+| **DLL Loader** | 載入設定的原生 DLL，並隨插件生命週期釋放載入參照 |
 | **Memory Dump** | 匯出遊戲模組的記憶體映像與中繼資料 |
 | **AES Keys** | 採集和匯出資源加密金鑰，檢查本地容器的金鑰缺少情況 |
 
-### 🌐 第三方外掛
+### 🌐 第三方插件
 
-按 `Insert` 開啟 **Plugins**，就能完成第三方外掛的日常管理：
+按 `Insert` 開啟 **Plugins**，就能完成第三方插件的日常管理：
 
 | 頁面 | 用來做什麼 |
 | --- | --- |
-| **可用** | 搜尋外掛並下載安裝 |
-| **更新** | 檢視已安裝外掛的新版本 |
-| **已安裝** | 啟用、停用、重新載入或解除安裝外掛 |
-| **第三方外掛** | 加入、停用或移除外掛來源 |
+| **可用** | 搜尋插件並下載安裝 |
+| **更新** | 檢視已安裝插件的新版本 |
+| **已安裝** | 啟用、停用、重新載入或解除安裝插件 |
+| **第三方插件** | 加入、停用或移除插件來源 |
 
-執行包預設不預置外掛來源，設定檔為 `Backlane\plugin-repositories.json`。可以在介面中加入自己信任且支援 `sp` 的 HTTPS 外掛來源。完整步驟見[第三方外掛](docs/zh-TW/user-guide/third-party-plugins.md)。
+執行包預設不預置插件來源，設定檔為 `Backlane\plugin-repositories.json`。可以在介面中加入自己信任且支援 `sp` 的 HTTPS 插件來源。完整步驟見[第三方插件](docs/zh-TW/user-guide/third-party-plugins.md)。
 
 > [!WARNING]
-> 第三方外掛是會在遊戲程序中執行的原生 DLL，不是受限腳本。外掛列表和外掛包目前沒有發布者簽章；Backlane 會檢查下載網址、ZIP 路徑、Manifest、版本、遊戲與 API 是否相符，但這些檢查不能證明外掛本身安全。只安裝你信任的來源和作者提供的外掛。
+> 第三方插件是會在遊戲程序中執行的原生 DLL，不是受限腳本。插件列表和插件包目前沒有發布者簽章；Backlane 會檢查下載網址、ZIP 路徑、Manifest、版本、遊戲與 API 是否相符，但這些檢查不能證明插件本身安全。只安裝你信任的來源和作者提供的插件。
 
 ## 🚀 快速上手
 
@@ -109,7 +109,7 @@
    - 遊戲已經在跑：點 **注入到執行中的程序**，只掛載 Core，不重啟遊戲。
    - 想裝進遊戲目錄、以後從捷徑直接帶上 Backlane：切到 **代理模式** 點 **安裝**。兩種模式互斥，代理已啟用時注入按鈕不可用，需先在代理模式點 **停用**。
 4. 按平時的方式進入遊戲，按 `Insert` 開啟管理介面。
-5. 用外掛：在 **Plugins > 已安裝** 裡選中內建外掛並啟用；社群外掛在 **Plugins > 可用** 點 **安裝**，回 **已安裝** 啟用；有新版本在 **Plugins > 更新** 升級。
+5. 用插件：在 **Plugins > 已安裝** 裡選中內建插件並啟用；社群插件在 **Plugins > 可用** 點 **安裝**，回 **已安裝** 啟用；有新版本在 **Plugins > 更新** 升級。
 
 
 從原始碼建置（開發者）：
@@ -124,9 +124,9 @@
 
 | 文件集 | 面向 | 內容 |
 | --- | --- | --- |
-| [📘 使用者文件](docs/zh-TW/user-guide/README.md) | 使用者 | 安裝、內建與第三方外掛、更新、設定和故障排除 |
-| [🛠️ 開發者文件](docs/zh-TW/developer-guide/README.md) | 外掛作者與框架貢獻者 | 外掛開發與發布、從原始碼建置、架構和貢獻流程 |
-| [📑 API 參考](docs/zh-TW/api-reference/README.md) | 外掛作者 | 完整的純 C ABI v1：生命週期、全部服務表、Manifest 與 capability |
+| [📘 使用者文件](docs/zh-TW/user-guide/README.md) | 使用者 | 安裝、內建與第三方插件、更新、設定和故障排除 |
+| [🛠️ 開發者文件](docs/zh-TW/developer-guide/README.md) | 插件作者與框架貢獻者 | 插件開發與發布、從原始碼建置、架構和貢獻流程 |
+| [📑 API 參考](docs/zh-TW/api-reference/README.md) | 插件作者 | 完整的純 C ABI v1：生命週期、全部服務表、Manifest 與 capability |
 
 專案級參考：[架構概覽](docs/zh-TW/developer-guide/architecture.md)（模組邊界與依賴方向）與 [`AGENTS.md`](AGENTS.md)（協作約定）。
 
@@ -137,20 +137,20 @@
 
 - **按 `Insert` 沒反應？** 在啟動器 **設定 → 啟動設定** 中按鍵修改主視窗快捷鍵；也可編輯 `backlane.ini` 的 `[Platform] ToggleKey`（Win32 虛擬鍵碼，預設 `45` = `VK_INSERT`）。
 - **注入模式點不動？** 代理已啟用時注入按鈕會停用，先到 **啟動 → 代理模式** 點 **停用** 並退出遊戲；**啟動並附加** 只在沒有正在執行的 `SilverPalaceClient-Win64-Shipping.exe` 時可用，遊戲已經在跑就用 **注入到執行中的程序**。
-- **「可用」裡沒有外掛？** 到 **Plugins > 第三方外掛** 加入支援 `sp` 的外掛來源，並確認總開關和外掛來源都已啟用，再回到 **可用** 點擊重新整理。詳見[第三方外掛](docs/zh-TW/user-guide/third-party-plugins.md)。
-- **第三方外掛安裝失敗？** 常見原因是下載網址不可用、ZIP 結構不對，或外掛 ID、版本、遊戲和 API 與列表不一致。介面會顯示失敗原因，詳細記錄在 `Backlane\backlane-platform.log`。
-- **外掛載入失敗？** 確認它是含 `manifest.json` 的目錄包；根層級 DLL 與無 Manifest 的目錄不會被載入。
+- **「可用」裡沒有插件？** 到 **Plugins > 第三方插件** 加入支援 `sp` 的插件來源，並確認總開關和插件來源都已啟用，再回到 **可用** 點擊重新整理。詳見[第三方插件](docs/zh-TW/user-guide/third-party-plugins.md)。
+- **第三方插件安裝失敗？** 常見原因是下載網址不可用、ZIP 結構不對，或插件 ID、版本、遊戲和 API 與列表不一致。介面會顯示失敗原因，詳細記錄在 `Backlane\backlane-platform.log`。
+- **插件載入失敗？** 確認它是含 `manifest.json` 的目錄包；根層級 DLL 與無 Manifest 的目錄不會被載入。
 - **依賴遊戲的功能顯示不可用？** 通常是活動 Profile 中缺少所需簽章，或符號、布局校驗未通過。見 [UE5 Profile](docs/zh-TW/user-guide/ue5-profiles.md)。
 
 ## 💻 開發指南
 
 - [從原始碼建置](docs/zh-TW/developer-guide/building.md) — 環境、`build.cmd`、驗證與發布打包
 - [架構概覽](docs/zh-TW/developer-guide/architecture.md) — 執行緒域、ServiceGraph、所有權與 ABI 邊界
-- [外掛開發](docs/zh-TW/developer-guide/plugin-development.md) — SDK、Manifest、capability、生命週期與熱重載
-- [發布第三方外掛](docs/zh-TW/developer-guide/plugin-distribution.md) — 打包 ZIP、設定線上外掛來源 JSON、發布與驗證
+- [插件開發](docs/zh-TW/developer-guide/plugin-development.md) — SDK、Manifest、capability、生命週期與熱重載
+- [發布第三方插件](docs/zh-TW/developer-guide/plugin-distribution.md) — 打包 ZIP、設定線上插件來源 JSON、發布與驗證
 - [貢獻指南](docs/zh-TW/developer-guide/contributing.md) — 工作流、提交規範、程式碼邊界與驗證門禁
 
-新建獨立外掛倉庫可從倉庫 [`examples/`](examples/README.md) 中的三個獨立 SDK 範例開始。
+新建獨立插件倉庫可從倉庫 [`examples/`](examples/README.md) 中的三個獨立 SDK 範例開始。
 
 ## ❤️ 致謝
 
@@ -162,9 +162,9 @@ Backlane 在執行時或分發包中使用了以下開源元件（授權條款�
 - [MinHook](https://github.com/TsudaKageyu/minhook)（含 Hacker Disassembler Engine 32/64）— 函式 hook 與指令長度解碼
 - [nlohmann/json](https://github.com/nlohmann/json) 與 [JSON schema validator](https://github.com/pboettch/json-schema-validator) — JSON 解析與 Profile / Manifest Schema 校驗
 - [BLAKE3](https://github.com/BLAKE3-team/BLAKE3) — Mod 相容容器與 Mod 指紋的內容雜湊
-- [miniz](https://github.com/richgel999/miniz) — 外掛包 ZIP 解析
+- [miniz](https://github.com/richgel999/miniz) — 插件包 ZIP 解析
 - [Noto Sans CJK](https://github.com/notofonts/noto-cjk) — 中英文 UI 字型
 
 **啟動器**
 
-- [libarchive](https://github.com/libarchive/libarchive)、[XZ Utils liblzma](https://github.com/tukaani-project/xz) 與 [zlib](https://zlib.net/) — Mod 與外掛壓縮檔解壓縮
+- [libarchive](https://github.com/libarchive/libarchive)、[XZ Utils liblzma](https://github.com/tukaani-project/xz) 與 [zlib](https://zlib.net/) — Mod 與插件壓縮檔解壓縮

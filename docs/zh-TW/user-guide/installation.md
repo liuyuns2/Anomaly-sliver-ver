@@ -13,7 +13,7 @@
 Backlane-<版本号>-runtime.zip
 ```
 
-`sdk.zip` 給外掛開發者使用，`tools.zip` 是命令列工具，都不能取代 Runtime
+`sdk.zip` 給插件開發者使用，`tools.zip` 是命令列工具，都不能取代 Runtime
 
 把 Runtime ZIP **完整解壓縮**到一個普通資料夾，不要直接在壓縮檔裡執行，也不要只拿出 `BacklaneLauncher.exe`；啟動器安裝時還要讀取同層的 `dwmapi.dll` 和 `Backlane\` 目錄
 
@@ -80,7 +80,7 @@ Win64\
 成功啟動後會產生兩份日誌：
 
 - `Backlane\logs\backlane-runtime.log`：Core 是否啟動、遊戲 PID 和診斷管道資訊
-- `Backlane\backlane-platform.log`：介面、外掛和平台服務日誌
+- `Backlane\backlane-platform.log`：介面、插件和平台服務日誌
 
 `Backlane\logs\` 下的結構化日誌會依體積滾動，舊的日誌檔案也會被自動刪除（最後寫入超過 3 天，
 或讓目錄超出 48 MiB），所以不需要手動清理；順帶一提：需要保留的日誌請及時複製走
@@ -142,10 +142,10 @@ https://axisnow.gh-proxy.org/<原始地址>
 
 - `backlane.ini`、倉庫設定和 `config\` 下的使用者設定；
 - `state\`、`logs\`、`crashes\` 中的執行資料；
-- 自己新增的外掛和其他不屬於新版執行套件的檔案；
+- 自己新增的插件和其他不屬於新版執行套件的檔案；
 - 代理的啟用或停用狀態
 
-新版自帶的 Core、Profile 和內建外掛會換成新套件裡的版本；也就是說，自己修改過的內建檔案可能會被更新覆蓋，需要長期保留的變動應放在自訂外掛或本機設定中
+新版自帶的 Core、Profile 和內建插件會換成新套件裡的版本；也就是說，自己修改過的內建檔案可能會被更新覆蓋，需要長期保留的變動應放在自訂插件或本機設定中
 
 > [!NOTE]
 > 安裝和更新使用暫存目錄與備份目錄完成切換，操作失敗時，啟動器會盡量復原原本的安裝，不需要先手動刪除舊版
@@ -168,13 +168,13 @@ dwmapi.dll.disabled
 
 ## 解除安裝
 
-退出遊戲，在 **啟動 → 代理模式** 按一下 **解除安裝**，核對彈出視窗中的目錄與刪除範圍後確認；這會刪除遊戲目錄中的 `dwmapi.dll`（或 `dwmapi.dll.disabled`）和整個 `Backlane\` 目錄，包括設定、外掛與執行資料；只想暫時停用時使用 **停用**
+退出遊戲，在 **啟動 → 代理模式** 按一下 **解除安裝**，核對彈出視窗中的目錄與刪除範圍後確認；這會刪除遊戲目錄中的 `dwmapi.dll`（或 `dwmapi.dll.disabled`）和整個 `Backlane\` 目錄，包括設定、插件與執行資料；只想暫時停用時使用 **停用**
 
 ## 不用啟動器，手動複製
 
 乾淨安裝也可以手動完成：退出遊戲，把 Runtime 套件裡的 `dwmapi.dll` 和整個 `Backlane\` 目錄複製到 `SilverPalaceClient-Win64-Shipping.exe` 旁邊即可
 
-如果目標目錄已經有 `dwmapi.dll`，先確認它屬於誰；Backlane 不會和另一個同名代理共用這個位置，也不應該直接覆蓋來歷不明的檔案；已有安裝的更新建議交給啟動器處理，這樣使用者設定和自訂外掛不會被普通檔案覆蓋誤傷
+如果目標目錄已經有 `dwmapi.dll`，先確認它屬於誰；Backlane 不會和另一個同名代理共用這個位置，也不應該直接覆蓋來歷不明的檔案；已有安裝的更新建議交給啟動器處理，這樣使用者設定和自訂插件不會被普通檔案覆蓋誤傷
 
 ## 注入模式細節
 
@@ -200,12 +200,12 @@ Backlane 與 RE-UE4SS 都使用遊戲目錄下的 `dwmapi.dll`，兩者不能同
 
 1. 退出遊戲和啟動器
 2. 刪除遊戲目錄中的 Backlane 代理：`dwmapi.dll` 或 `dwmapi.dll.disabled`；只刪除確認由 Backlane 安裝的那一個，不要誤刪其他工具的同名檔案
-3. 刪除遊戲目錄中的 `Backlane\`；需要保留設定或自訂外掛時，先備份對應檔案
+3. 刪除遊戲目錄中的 `Backlane\`；需要保留設定或自訂插件時，先備份對應檔案
 4. 如需一併清除啟動器記住的路徑，刪除解壓縮目錄裡的 `BacklaneLauncher.json`
 
 ## 下一步
 
 - [快速上手](quickstart.md)：第一次啟動與呼出介面
-- [第三方外掛](third-party-plugins.md)：在遊戲內下載、更新和解除安裝外掛
+- [第三方插件](third-party-plugins.md)：在遊戲內下載、更新和解除安裝插件
 - [設定參考](configuration.md)：調整切換鍵、語言和 Profile 目錄
 - [UE5 Build Profile](ue5-profiles.md)：了解相依於遊戲結構的功能為什麼可能不可用

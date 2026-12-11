@@ -4,7 +4,7 @@
 
 - `Backlane\logs\backlane-runtime.log` — Runtime 與管道服務日誌（PID、狀態、管道名）
 - `Backlane\logs\backlane-runtime.jsonl` — 結構化日誌，按體積滾動，`backlane-runtime.jsonl.1`…`.3` 是歷史檔案
-- `Backlane\backlane-platform.log` — 平台與外掛日誌
+- `Backlane\backlane-platform.log` — 平台與插件日誌
 
 日誌不需要手動清理：最後寫入超過 3 天的日誌、以及讓所在目錄超出 48 MiB 的最舊日誌會被自動
 刪除（Runtime 啟動時執行一次，執行期間每小時再執行一次）；遇到問題要留證據時請盡早把日誌複製
@@ -69,46 +69,46 @@
 
 Backlane 的代理與 RE-UE4SS 的引導 DLL **同名**（都是 `dwmapi.dll`），不能共用同一目錄，二者只能存在一個；Backlane 不載入 `UE4SS.dll`
 
-## 第三方外掛下載與更新
+## 第三方插件下載與更新
 
 ### 「可用」頁面是空的
 
-- 開啟 **Plugins > 第三方外掛**，確認總開關和至少一個外掛來源已啟用，並且位址使用 HTTPS
+- 開啟 **Plugins > 第三方插件**，確認總開關和至少一個插件來源已啟用，並且位址使用 HTTPS
 - 按一下「套用」後回到 **可用**，再按右上角重新整理
-- 外掛來源離線時可能只剩上一次快取的列表；第一次使用且沒有快取時，頁面會保持不可用
-- 某個外掛沒有出現，也可能是它在 `pluginmaster.json` 中缺少必填欄位，或 ID / SemVer 格式錯誤
+- 插件來源離線時可能只剩上一次快取的列表；第一次使用且沒有快取時，頁面會保持不可用
+- 某個插件沒有出現，也可能是它在 `pluginmaster.json` 中缺少必填欄位，或 ID / SemVer 格式錯誤
 
 ### 安裝或更新失敗
 
-- 先看外掛列下方的失敗原因，再看 `Backlane\backlane-platform.log`
-- `plugin package URL must use HTTPS`：下載位址不是 HTTPS，或外掛來源給了無效位址
-- `manifest id/version does not match`：外掛列表與 ZIP 內的 Manifest 沒有一起更新
+- 先看插件列下方的失敗原因，再看 `Backlane\backlane-platform.log`
+- `plugin package URL must use HTTPS`：下載位址不是 HTTPS，或插件來源給了無效位址
+- `manifest id/version does not match`：插件列表與 ZIP 內的 Manifest 沒有一起更新
 - `package has no manifest.json at its root`：ZIP 多套了一層目錄
-- `manifest plugin API does not match` / `not published for this game`：外掛不支援目前 Runtime 或遊戲
-- 提示缺少相依項目時，到 **可用** 中單獨安裝相依外掛；安裝器不會自動下載相依項目
+- `manifest plugin API does not match` / `not published for this game`：插件不支援目前 Runtime 或遊戲
+- 提示缺少相依項目時，到 **可用** 中單獨安裝相依插件；安裝器不會自動下載相依項目
 
-完整使用方法見[第三方外掛](third-party-plugins.md)
+完整使用方法見[第三方插件](third-party-plugins.md)
 
-## 外掛
+## 插件
 
-### 外掛不載入
+### 插件不載入
 
-- 外掛必須是**含 `manifest.json` 的目錄包**；根層級 DLL 與沒有 Manifest 的目錄不會被載入
+- 插件必須是**含 `manifest.json` 的目錄包**；根層級 DLL 與沒有 Manifest 的目錄不會被載入
 - 查看 Manifest 是否通過 schema 驗證，並確認所需服務和 capability 宣告完整
-- 查看 **Plugins** 頁對應外掛的**狀態原因**，常見拒絕原因：
+- 查看 **Plugins** 頁對應插件的**狀態原因**，常見拒絕原因：
   - **unknown capability** — Manifest 宣告了未知 capability
   - **required service missing mapping / capability** — 某個非可選 required service 沒有對應 capability 宣告
   - **DLL 預檢衝突** — 與已載入模組同名，或存在無法隔離的 native 相依衝突
 
-capability 與 service 的對應關係見[外掛開發](../developer-guide/plugin-development.md)與 [Manifest 與 capability](../api-reference/manifest-and-capabilities.md)
+capability 與 service 的對應關係見[插件開發](../developer-guide/plugin-development.md)與 [Manifest 與 capability](../api-reference/manifest-and-capabilities.md)
 
-### 外掛載入了，但某些功能不可用 / 灰掉
+### 插件載入了，但某些功能不可用 / 灰掉
 
-多半是 [Feature 降級](ue5-profiles.md#feature-降級)：使用中的 Profile 缺少所需宣告，或符號、版面配置、ABI 驗證沒有通過；這時外掛仍能載入，只是相關功能保持 `unavailable`
+多半是 [Feature 降級](ue5-profiles.md#feature-降級)：使用中的 Profile 缺少所需宣告，或符號、版面配置、ABI 驗證沒有通過；這時插件仍能載入，只是相關功能保持 `unavailable`
 
 用 CLI 的 `ue` 命令或 **Diagnostics > Developer > UE5 Compatibility** 查看 Feature Matrix
 
-### 重新載入外掛後行為異常
+### 重新載入插件後行為異常
 
 - 一個包變化時只會重新載入該包**及相依它的下游包**；如需全量重新載入，用 **Reload all**
 - 若某世代 drain 超時被 quarantine，其 DLL 會保持映射到程序退出；這是有意的安全設計（執行已被 unmap 的程式碼更危險）
@@ -133,9 +133,9 @@ capability 與 service 的對應關係見[外掛開發](../developer-guide/plugi
 
 `Language` 修改後需要**重新啟動對應程序**才生效；取值只能是 `auto`、`en-US`、`zh-CN`
 
-### 找不到外掛的持久化設定
+### 找不到插件的持久化設定
 
-外掛透過 `backlane.config` 儲存的 JSON 設定位於 `Backlane\config\plugins\`；全域啟用狀態位於 `Backlane\config\plugin-enablement.json`
+插件透過 `backlane.config` 儲存的 JSON 設定位於 `Backlane\config\plugins\`；全域啟用狀態位於 `Backlane\config\plugin-enablement.json`
 
 ## 當機
 
@@ -148,5 +148,5 @@ capability 與 service 的對應關係見[外掛開發](../developer-guide/plugi
 
 ## 還沒解決？
 
-- 複查[安裝與更新](installation.md)、[第三方外掛](third-party-plugins.md)與[設定參考](configuration.md)
+- 複查[安裝與更新](installation.md)、[第三方插件](third-party-plugins.md)與[設定參考](configuration.md)
 - 開發 / 建置相關問題見[開發者文件](../developer-guide/README.md)

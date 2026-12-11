@@ -33,7 +33,7 @@ typedef struct BacklaneSignatureServiceV1 {
 查詢版本 1 始終回傳原來的 `BacklaneSignatureServiceV1`，`resolve` 在指定模組 / 節區內匹配
 位元組簽章（支援 `??`、`4?`、`?F` 萬用字元），唯一命中時寫入 `*address`，多重匹配回傳 `CONFLICT`，
 Lifecycle / Worker 呼叫會學習指令，原簽章零匹配時嘗試恢復，v1 保留物件成員和堆疊位移，
-不更新外掛內的欄位常量，Game / Render 呼叫不執行學習、恢復或狀態檔案 I/O
+不更新插件內的欄位常量，Game / Render 呼叫不執行學習、恢復或狀態檔案 I/O
 
 學習視窗保留原宣告的運算元萬用字元，只在保留完整指令與固定成員位移後縮短，原完整視窗仍用於消除新版新增的重複前綴，
 共享指令模板可用最多兩個直接呼叫或跳轉目標的指令指紋區分，錨點不匹配、候選列舉達到上限或仍有
@@ -50,7 +50,7 @@ BacklaneStatusV1 (BACKLANE_CALL *resolve_layout)(
     uint32_t* offsets, uint32_t offset_count);
 ```
 
-宣告由外掛保管，不需要遷入總 Profile，各結構均須填寫 `struct_size`，完整定義見
+宣告由插件保管，不需要遷入總 Profile，各結構均須填寫 `struct_size`，完整定義見
 `backlane/sdk/services/interop.h`：
 
 | 宣告 | 內容 |
@@ -78,19 +78,19 @@ BacklaneStatusV1 (BACKLANE_CALL *resolve_layout)(
 
 該呼叫同步執行，只允許 Lifecycle / Worker，Game / Render 回傳 `UNAVAILABLE`，
 輸出陣列由呼叫方配置，數量必須分別等於 `witness_count` 與 `field_count`，按宣告順序回傳，
-外掛上下文有效且請求前綴、輸出指標和數量有效後，任何失敗都會清零兩組輸出，成功時整組發布：
+插件上下文有效且請求前綴、輸出指標和數量有效後，任何失敗都會清零兩組輸出，成功時整組發布：
 每個欄位一個偏移，每個函式一個位址，模組中已不存在的函式（例如某個函式被遊戲改寫的
 prologue 打散）在成功結果裡發布為位址 0，且不提供欄位證據，因此單個函式失效不會連帶
 其餘欄位和其餘函式位址，需要該位址的呼叫方應自行用 `resolve` 再找一次，
 不配置跨 DLL 的 handle 或宿主物件，狀態訊息須在目前執行緒下一次布局呼叫前複製
 
-學習記錄與 v1 一起儲存在各外掛 state 目錄的 `signature-knowledge/signatures.json`，
+學習記錄與 v1 一起儲存在各插件 state 目錄的 `signature-knowledge/signatures.json`，
 按模組、節區、原簽章和欄位繫結隔離，整組通過驗證後才儲存，記錄損毀被忽略，儲存失敗不使
 已驗證的結果失效，函式重寫、物件來源不明、存取寬度改變或指令編碼發生變化時，仍會保持降級，
-這是基於外掛所給語意證據的恢復，不是任意新欄位的自動語意識別
+這是基於插件所給語意證據的恢復，不是任意新欄位的自動語意識別
 
-C++ 外掛可使用 [`backlane/sdk/signature.hpp`](../../../include/backlane/sdk/signature.hpp) 中的
-`FieldSeed` / `MemberUse` / `Witness` 宣告及 `ResolveLayout`，回傳快照由外掛本地持有，
+C++ 插件可使用 [`backlane/sdk/signature.hpp`](../../../include/backlane/sdk/signature.hpp) 中的
+`FieldSeed` / `MemberUse` / `Witness` 宣告及 `ResolveLayout`，回傳快照由插件本地持有，
 `address(id)` / `offset(id)` 查找不掃描、不存取磁碟，查詢未宣告的 ID 會拋出 `std::out_of_range`
 
 ### 版本 3：批次解析簽章
@@ -146,7 +146,7 @@ typedef struct BacklaneHookServiceV1 {
 
 > [!IMPORTANT]
 > detour 實作**必須**以 `begin_callback` / `end_callback` 成對包圍，宿主藉此在停止 / 卸載時安全 drain，
-> `begin_callback` 失敗時仍應執行原函式，但不得繼續執行外掛自己的 hook 邏輯，外掛應在 `on_stop`
+> `begin_callback` 失敗時仍應執行原函式，但不得繼續執行插件自己的 hook 邏輯，插件應在 `on_stop`
 > 中主動釋放 hook，宿主會在該回呼之後回收剩餘 hook 作為後備，停止流程凍結新回呼後，
 > `end_callback` 仍必須能結束此前取得的回呼租約，當前實作的 hook kind 以
 > `BACKLANE_HOOK_V1_FUNCTION` 為主，有 Owner 的 HookManager 只啟停並回收自身 hook，不使用全域開關

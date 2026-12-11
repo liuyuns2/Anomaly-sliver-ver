@@ -28,11 +28,11 @@ docs(sdk): document the config schema migration flow
 
 以下規則來自 [`AGENTS.md`](../../../AGENTS.md)，是架構完整性的底線：
 
-- `src/bootstrap/dwmapi/` 必須在 **Loader Lock 外**工作：僅轉發系統匯出並非同步啟動 Core，不放入設定、Hook、UI、掃描或外掛載入
+- `src/bootstrap/dwmapi/` 必須在 **Loader Lock 外**工作：僅轉發系統匯出並非同步啟動 Core，不放入設定、Hook、UI、掃描或插件載入
 - `src/runtime/` 負責 Session 狀態、停止傳播、服務生命週期與 Dispatcher 所有權；部分啟動失敗時，已啟動服務也必須按相依**反序**停止
 - `src/platform/`、`src/services/`、`src/diagnostics/` 保持**遊戲無關**，不相依遊戲專用佈局
-- `src/game/ue5/` 負責已驗證的通用 UE 符號、作用中 Profile 選擇與 Feature Gate；新偏移 / 簽章必須有 **Profile、validator 與降級行為**，不能硬編碼在外掛或 UI 中
-- `src/plugin/` 負責 Catalog、套件、generation、Scope、熱重新載入與故障隔離；每個外掛可見資源都要記錄在 `PluginScope`，回呼不越出 generation lease
+- `src/game/ue5/` 負責已驗證的通用 UE 符號、作用中 Profile 選擇與 Feature Gate；新偏移 / 簽章必須有 **Profile、validator 與降級行為**，不能硬編碼在插件或 UI 中
+- `src/plugin/` 負責 Catalog、套件、generation、Scope、熱重新載入與故障隔離；每個插件可見資源都要記錄在 `PluginScope`，回呼不越出 generation lease
 - `src/render/dx12/` 與 `src/ui/` 的 Render 回呼**不得**掃描套件、載入 DLL、等待生命週期任務或做同步 I/O
 - `include/backlane/sdk/` 是公開 DLL 邊界：僅純 C ABI、定寬型別、opaque handle、清晰所有權與 version / `struct_size` 檢查；不得暴露 STL、例外、RTTI、裸 UE 物件、`ImGuiContext*` 或內部標頭檔
 

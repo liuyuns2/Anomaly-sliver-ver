@@ -2,7 +2,7 @@
 
 `backlane.websocket` 是通用的 Runtime 服務，它與 UE、遊戲專屬 adapter、
 Profile 和算繪無關，Runtime 擁有監聽器、連線生命週期
-和 socket I/O，外掛只能將 UTF-8 文字 frame 入佇列以供廣播
+和 socket I/O，插件只能將 UTF-8 文字 frame 入佇列以供廣播
 
 ## 端點
 
@@ -59,5 +59,5 @@ worker 上執行，輪詢 `server_info` 以觀察使用中的連接埠，worker 
 當多個變更在 worker 處理之前排入佇列時，最新的
 請求會取代先前擱置的請求
 
-外掛必須宣告 `websocket` capability 才能查詢此服務，當外掛在沒有本機地圖
+插件必須宣告 `websocket` capability 才能查詢此服務，當插件在沒有本機地圖
 消費方的情況下也能運作時，該服務可被標記為可選

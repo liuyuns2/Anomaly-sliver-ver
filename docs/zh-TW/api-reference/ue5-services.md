@@ -96,8 +96,8 @@ typedef struct BacklaneUe5ProcessEventServiceV1 {
 | `parameter_size` | 緩衝區容量，至少為 Profile 配置中該 UFunction 的 `ParmsSize`，可以更大 |
 
 物件／函數 handle 可由 `snapshot_at`、`snapshot_by_handle` 或 `find_exact` 取得；不能傳入
-`ue5.world` 的獨立 handle、訂閱 handle，或把裸位址強行塞進 handle，外掛不需要自己掃描
-ProcessEvent 入口，呼叫僅允許在 Game 執行緒執行，例如外掛 Game update 或 ProcessEvent
+`ue5.world` 的獨立 handle、訂閱 handle，或把裸位址強行塞進 handle，插件不需要自己掃描
+ProcessEvent 入口，呼叫僅允許在 Game 執行緒執行，例如插件 Game update 或 ProcessEvent
 回呼，不能直接在 UI Render 回呼、Lifecycle 或 Worker 執行緒呼叫；宿主不會自動排佇或跨執行緒執行
 
 校驗只涵蓋服務與呼叫器/註冊表可用、執行緒、handle 的 generation/serial、可讀的 `ParmsSize`
@@ -187,7 +187,7 @@ typedef struct BacklaneUe5AhudServiceV1 {
 
 宿主在 UE 原生 `ReceiveDrawHUD` 完成後，於 Game 執行緒同步呼叫訂閱者；同一訂閱 endpoint 的
 callback 串列執行，不會並行進入，`frame`、`frame->user` 及其中全部函數只在目前 callback 回傳前
-有效；不得快取，也不得從其他執行緒呼叫，服務不向外掛公開 `AHUD*`、`UCanvas*` 或其他 UE 物件
+有效；不得快取，也不得從其他執行緒呼叫，服務不向插件公開 `AHUD*`、`UCanvas*` 或其他 UE 物件
 訂閱成功後，宿主會先完成一次即時 UFunction 反射繫結；六個函數的名稱、owner、參數型別、偏移和
 `ParmsSize` 全部驗證通過後才開始 callback admission，繫結仍在掃描期間不會呼叫訂閱者
 
@@ -202,13 +202,13 @@ callback 串列執行，不會並行進入，`frame`、`frame->user` 及其中�
 | `unsubscribe` | 成功後阻止未來 callback admission；從 callback 外呼叫時，會在回傳前排空已進入的 callback |
 
 `color_rgba` 使用 `BACKLANE_RGBA_V1(red, green, blue, alpha)` 的位元組配置，回呼應只消費已發佈的
-不可變快照並提交繪製，不應執行檔案、網路或生命週期工作，外掛例外由宿主邊界隔離；同一影格的其他
+不可變快照並提交繪製，不應執行檔案、網路或生命週期工作，插件例外由宿主邊界隔離；同一影格的其他
 訂閱仍可繼續執行
 
-AHUD 是新外掛的世界空間繪製入口；不要在 `backlane.ui` 的 Render-thread 回呼中執行 ESP 投影或繪製
+AHUD 是新插件的世界空間繪製入口；不要在 `backlane.ui` 的 Render-thread 回呼中執行 ESP 投影或繪製
 
 callback 內允許使用自身 handle 呼叫 `unsubscribe`，這種 self-unsubscribe 只阻止未來 admission，
-不會等待目前 callback 自身回傳；外掛必須保證 `callback_user` 至少存活到目前 callback 回傳
+不會等待目前 callback 自身回傳；插件必須保證 `callback_user` 至少存活到目前 callback 回傳
 
 ## `backlane.ue5.names`
 
@@ -346,6 +346,6 @@ visitor 在呼叫者的 Worker 中同步執行，不會被宿主保留；字串�
 路徑已經包含生成類別名稱，不得額外加上 `_C`，不同基底類別查詢互不覆寫，沒有共用的分頁游標
 停止服務會撤銷並排空呼叫 lease；舊服務表在停止後回傳 `UNAVAILABLE`
 
-外掛可用 `backlane.scheduler` 安排 Worker，並用 `backlane.storage` 原子性儲存使用者快取
+插件可用 `backlane.scheduler` 安排 Worker，並用 `backlane.storage` 原子性儲存使用者快取
 快取只用於啟動加速，每次啟動應重新查詢註冊表；成功後整體替換目錄，以移除遊戲更新後消失的資產
 失敗時保留舊快照，並顯示快取 / 重新整理失敗狀態

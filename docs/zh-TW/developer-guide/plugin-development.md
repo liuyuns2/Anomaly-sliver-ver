@@ -1,12 +1,12 @@
-# 外掛開發
+# 插件開發
 
-本頁帶你用 Backlane SDK 從零寫一個外掛；**完整的介面簽名在 [API 參考](../api-reference/README.md)**；本頁講流程與要點；倉庫 [`examples/`](../../../examples/README.md) 內有三個可直接建置的範例
+本頁帶你用 Backlane SDK 從零寫一個插件；**完整的介面簽名在 [API 參考](../api-reference/README.md)**；本頁講流程與要點；倉庫 [`examples/`](../../../examples/README.md) 內有三個可直接建置的範例
 
-要新建獨立外掛倉庫，可從 [`examples/`](../../../examples/README.md) 中的 SDK 範例開始，替換外掛 ID、名稱、作者與 capability，並依本文設定 Manifest、本地化資源與建置
+要新建獨立插件倉庫，可從 [`examples/`](../../../examples/README.md) 中的 SDK 範例開始，替換插件 ID、名稱、作者與 capability，並依本文設定 Manifest、本地化資源與建置
 
 ## 核心概念
 
-一個外掛是一個**目錄包**：
+一個插件是一個**目錄包**：
 
 ```text
 Backlane\plugins\MyPlugin\
@@ -20,17 +20,17 @@ Backlane\plugins\MyPlugin\
 
 - 載入時整個包會被複製到**不可變的影子世代**，資源與 native 相依項與 DLL 使用同一份快照
 - 根層級 DLL 與沒有 Manifest 的目錄**不會被載入**
-- 外掛透過匯出 `BacklanePluginEntryV1` 並填寫 `BacklanePluginDescriptorV1` 接入；ABI v1 入口只承擔**生命週期**與 **`query_service`**
+- 插件透過匯出 `BacklanePluginEntryV1` 並填寫 `BacklanePluginDescriptorV1` 接入；ABI v1 入口只承擔**生命週期**與 **`query_service`**
 
 ## 1. 安裝 SDK
 
-外掛倉庫只需要安裝後的 SDK，不需要 Runtime 原始碼或 import library：
+插件倉庫只需要安裝後的 SDK，不需要 Runtime 原始碼或 import library：
 
 ```powershell
 cmake --install C:\path\to\backlane-build --prefix C:\BacklaneSDK --component SDK
 ```
 
-## 2. 最小外掛工程
+## 2. 最小插件工程
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)
@@ -46,18 +46,18 @@ backlane_add_plugin(my_plugin
 目錄放進包目錄，
 並負責這個包的安裝：預設裝到 `<prefix>/Backlane/plugins/<PACKAGE_NAME>`（`GameRuntime` 元件）；
 兩個可選關鍵字會改變安裝行為：`NO_RELEASE` 只建置、不產生安裝規則；`TEST_PLUGIN` 裝進獨立的
-`TestPlugins` 元件，並只在 `BACKLANE_BUILD_TEST_PLUGINS=ON` 時建置與安裝；外掛自己的額外資源
+`TestPlugins` 元件，並只在 `BACKLANE_BUILD_TEST_PLUGINS=ON` 時建置與安裝；插件自己的額外資源
 （例如 `data\`）仍需在工程裡顯式列出
 
-`profile/compatibility.profile.json` 是所有外掛統一的相容設定路徑，由 CMake 自動複製與安裝；相關功能放在同一個 JSON 檔案，
+`profile/compatibility.profile.json` 是所有插件統一的相容設定路徑，由 CMake 自動複製與安裝；相關功能放在同一個 JSON 檔案，
 透過 `symbols` 與 `candidates` 區分符號與相容候選；格式必須符合
 [`plugin-profile.schema.json`](../../../schemas/plugin-profile.schema.json)；簽名、入口位元組、呼叫位置、
 偏移種子與版本差異寫在 profile 中，不能硬編碼到 C++；程式碼保留呼叫協定、語意合約與必要的佈局校驗
 
 在 manifest 中宣告 `backlane.profile`、`backlane.json` v1 與 `json` capability，啟動時呼叫
 `backlane::sdk::LoadProfile(host, "compatibility.profile.json")`；宿主會從當前 DLL generation 的包快照
-載入 `profile/` 下的檔案，統一檢查目錄邊界與 schema；外掛不再自行開啟檔案或解析 JSON；
-回傳的 C++ `Profile` 是外掛自有的快照，暫時的 JSON 控制代碼已釋放；僅在 Lifecycle/Worker 載入，後續回呼
+載入 `profile/` 下的檔案，統一檢查目錄邊界與 schema；插件不再自行開啟檔案或解析 JSON；
+回傳的 C++ `Profile` 是插件自有的快照，暫時的 JSON 控制代碼已釋放；僅在 Lifecycle/Worker 載入，後續回呼
 只讀快照；路徑參數不帶 `profile/` 前綴
 
 ```cpp
@@ -76,7 +76,7 @@ if (!symbol) { /* 记录 symbol.error，停用依赖功能 */ return; }
 `contract` 是語意合約，不是 Build identity
 
 需要快取解析結果時，使用同一個公開標頭檔中的 `ProfileSnapshot`，不需要下載 Backlane 原始碼或參照
-`plugins/` 下的檔案；它是外掛 DLL 內的 C++ 輔助類別，仍只透過純 C 服務 ABI 存取宿主：
+`plugins/` 下的檔案；它是插件 DLL 內的 C++ 輔助類別，仍只透過純 C 服務 ABI 存取宿主：
 
 ```cpp
 backlane::sdk::ProfileSnapshot compatibility; // 插件 Context 的成员
@@ -96,7 +96,7 @@ if (!address) return; // 普通符号可以独立失败，调用方决定依赖�
 `Load` 成功後才會替換快照；失敗時保留舊快照，但呼叫方必須處理失敗，不能當作新設定成功載入
 `Selected`、`Pattern`、`Document` 回傳的是借用資料，其有效期到快照下一次成功載入、賦值或銷毀為止
 `Pattern` 在單一候選未解析時仍可回傳學習種子，這不表示位址或佈局可用；初始化完成後回呼只讀快照，
-不能與 `Load` 並行；需要分階段校驗的外掛可使用 `ProfileScanCache` 掃描指定符號，之後逐一
+不能與 `Load` 並行；需要分階段校驗的插件可使用 `ProfileScanCache` 掃描指定符號，之後逐一
 `Resolve`；合約校驗、欄位範圍檢查與入口校驗分別共用 `LoadProfile(..., ProfileContract)`、
 `Profile::Value` 與 `MatchesProfileEntry`
 
@@ -108,7 +108,7 @@ if (!address) return; // 普通符号可以独立失败，调用方决定依赖�
 
 ## 3. 生命週期與入口
 
-一個最小的、只顯示文字的外掛（改編自 [`examples/tick_counter`](../../../examples/tick_counter/plugin.cpp)）：
+一個最小的、只顯示文字的插件（改編自 [`examples/tick_counter`](../../../examples/tick_counter/plugin.cpp)）：
 
 ```cpp
 #include "backlane/sdk/cpp.hpp"
@@ -162,7 +162,7 @@ BACKLANE_SDK_EXPORT BacklaneStatusV1 BACKLANE_CALL BacklanePluginEntryV1(
 | `on_stop(deadline)` | 停止，提交狀態 | Lifecycle |
 | `on_unload` | 卸載前清理 | Lifecycle |
 
-Render 回呼必須保持為純繪製路徑；遊戲語意服務查詢、cursor 推進、分頁、名稱解析與統計應在 Game 域 `on_update` 完成，並轉換為外掛自有的不可變展示快照；`on_draw` 與 `on_overlay` 僅在短鎖內複製快照，鎖外呼叫 UI；持續存在的世界標記應使用 `on_overlay`，一般的外掛視窗內容則使用 `on_draw`
+Render 回呼必須保持為純繪製路徑；遊戲語意服務查詢、cursor 推進、分頁、名稱解析與統計應在 Game 域 `on_update` 完成，並轉換為插件自有的不可變展示快照；`on_draw` 與 `on_overlay` 僅在短鎖內複製快照，鎖外呼叫 UI；持續存在的世界標記應使用 `on_overlay`，一般的插件視窗內容則使用 `on_draw`
 
 完整入口 / 描述符定義見 [生命週期與 Core 服務](../api-reference/lifecycle-and-core.md)
 
@@ -177,13 +177,13 @@ if (!config) { /* 该服务不可用，降级处理 */ }
 ```
 
 > [!IMPORTANT]
-> 外掛必須能處理服務不可用的情況；UI 服務可能還沒就緒；UE5 配接服務也會因為沒有活動中的 Profile，或相關 Feature 校驗失敗而回傳 `UNAVAILABLE`；呼叫前要檢查 `struct_size`，呼叫後要檢查 status
+> 插件必須能處理服務不可用的情況；UI 服務可能還沒就緒；UE5 配接服務也會因為沒有活動中的 Profile，或相關 Feature 校驗失敗而回傳 `UNAVAILABLE`；呼叫前要檢查 `struct_size`，呼叫後要檢查 status
 
 未授權的服務會回傳 `BACKLANE_STATUS_V1_PERMISSION_DENIED`，與尚未發佈時的 `BACKLANE_STATUS_V1_UNAVAILABLE` 區分
 
 ## 5. Manifest v2
 
-每個外掛必須有 `manifest.json`；範例：
+每個插件必須有 `manifest.json`；範例：
 
 ```json
 {
@@ -209,14 +209,14 @@ if (!config) { /* 该服务不可用，降级处理 */ }
 
 欄位完整定義見 [Manifest 與 capability](../api-reference/manifest-and-capabilities.md) 與 [`schemas/plugin-manifest.schema.json`](../../../schemas/plugin-manifest.schema.json)
 
-- `id` 是外掛 ID：`<作者>.<外掛名>`，固定兩段小寫的 kebab 標籤；第一段是作者命名空間（寫法隨作者署名，如 `CCYellowStar` 寫作 `ccyellowstar`），第二段是外掛名；不再有第三段，`local` / `builtin` / `plugin` 前綴與反向網域形式會被 manifest 校驗拒絕
-- `description` 是管理介面「關於」區域使用的外掛簡介；外掛可透過本地化目錄中的 `plugin.description` 提供翻譯
-- `builds` 是 build 相容性宣告，可以寫 `sp-*` 或精確的 fingerprint；目前的正式環境 Runtime 不計算 fingerprint，載入時也不用該欄位攔截外掛，因此不能把它當作執行時的安全檢查
+- `id` 是插件 ID：`<作者>.<插件名>`，固定兩段小寫的 kebab 標籤；第一段是作者命名空間（寫法隨作者署名，如 `CCYellowStar` 寫作 `ccyellowstar`），第二段是插件名；不再有第三段，`local` / `builtin` / `plugin` 前綴與反向網域形式會被 manifest 校驗拒絕
+- `description` 是管理介面「關於」區域使用的插件簡介；插件可透過本地化目錄中的 `plugin.description` 提供翻譯
+- `builds` 是 build 相容性宣告，可以寫 `sp-*` 或精確的 fingerprint；目前的正式環境 Runtime 不計算 fingerprint，載入時也不用該欄位攔截插件，因此不能把它當作執行時的安全檢查
 - `license` 是單一 SPDX identifier（公開分發時必填）
 
 ### 文字本地化
 
-外掛的使用者可見文案走 [`backlane.localization`](../api-reference/lifecycle-and-core.md#backlanelocalization)（共用 `ui` capability），SDK 提供 C++ 封裝 `backlane::sdk::Localizer`：
+插件的使用者可見文案走 [`backlane.localization`](../api-reference/lifecycle-and-core.md#backlanelocalization)（共用 `ui` capability），SDK 提供 C++ 封裝 `backlane::sdk::Localizer`：
 
 ```cpp
 #include "backlane/sdk/localization.hpp"
@@ -252,7 +252,7 @@ const std::string status =
 - `manifest.services` 裡要宣告 `{"id": "backlane.localization", "minVersion": 1}`
 - 目前的語言在程序生命週期內固定，切換語言需重新啟動遊戲；因此文案可以在產生它的位置直接取用，不必延後到繪製階段
 - 倉庫自帶的校驗指令碼會一次性檢查 key 覆蓋、佔位符遮罩、殘留的中文字面量與 manifest 回退語言：
-  `pwsh -NoProfile -File tools/check_plugin_i18n.ps1 -Plugin <插件名>`（省略 `-Plugin` 則檢查全部外掛）
+  `pwsh -NoProfile -File tools/check_plugin_i18n.ps1 -Plugin <插件名>`（省略 `-Plugin` 則檢查全部插件）
 
 ## 6. Capability 與授權
 
@@ -268,23 +268,23 @@ capability ↔ service 的對應關係見 [Manifest 與 capability · capability
 缺少時對應的呼叫會回傳 `PERMISSION_DENIED`
 
 > [!NOTE]
-> capability 機制約束服務可見性與資源歸屬，**不是**同程序 native 程式碼的安全沙箱；新外掛應優先使用已發佈的 UE5 服務，而不是自行讀取遊戲物件的記憶體
+> capability 機制約束服務可見性與資源歸屬，**不是**同程序 native 程式碼的安全沙箱；新插件應優先使用已發佈的 UE5 服務，而不是自行讀取遊戲物件的記憶體
 
 ## 7. 資源與所有權
 
 `backlane.interop.signature` v1 在允許同步狀態 I/O 的呼叫域中，會自動學習成功命中的指令，並在原簽名
-零匹配時嘗試恢復；知識存放在外掛 state 目錄的 `signature-knowledge/signatures.json`，
-外掛原有的簽名定義、原始碼、manifest 與 C ABI 都不需要改動；Game/Render 回呼會跳過這條學習與恢復路徑；
-外掛應在啟動階段解析簽名
+零匹配時嘗試恢復；知識存放在插件 state 目錄的 `signature-knowledge/signatures.json`，
+插件原有的簽名定義、原始碼、manifest 與 C ABI 都不需要改動；Game/Render 回呼會跳過這條學習與恢復路徑；
+插件應在啟動階段解析簽名
 原簽名多重匹配仍會回傳 `CONFLICT`，證據不足或無法唯一恢復仍會回傳 `NOT_FOUND`
 
 原始簽名介面只提供位址，沒有佈局 validator 或欄位更新合約，因此只會對 RIP 相對位址與
 相對分支運算元做萬用字元比對，保留物件成員與堆疊位移位元組；原 pattern 已有的萬用字元仍遵循原宣告
 學習窗口零匹配時，框架還會嘗試從原 pattern 的完整指令重新推導，不需要手寫備用 pattern
 已有 DLL 的編譯期欄位偏移常數不能由簽名恢復取代；窗口外或原簽名未約束的佈局變化也無法
-由位址解析介面驗證；直接繞過該服務自行掃描的外掛不會經過這條恢復路徑
+由位址解析介面驗證；直接繞過該服務自行掃描的插件不會經過這條恢復路徑
 
-需要自動學習欄位偏移的外掛可以選擇 signature v2，並包含 `backlane/sdk/signature.hpp`
+需要自動學習欄位偏移的插件可以選擇 signature v2，並包含 `backlane/sdk/signature.hpp`
 manifest 中把該服務的 `minVersion` 設為 `2`；簽名與偏移種子從上述公共 profile 載入；
 啟動階段呼叫一次框架 API，後續回呼只讀取本地快照；例如已驗證 `profile` 包含單一候選的 `pause` / `resume`：
 
@@ -326,7 +326,7 @@ if (resolved) {
 - Scheduler / IPC 尚未開始的工作會在 stop / reload 時取消
 - tracked Patch 會在 release / stop / reload 時恢復原始位元組；可恢復的 Patch 必須使用 `backlane.interop.patch`
 - function Hook 的 detour 必須以 `begin_callback` / `end_callback` 包圍；目前的 Hook 只支援 function kind
-- 外掛 callback 首次故障後會停止後續呼叫；失敗的 stop 世代會保持隔離
+- 插件 callback 首次故障後會停止後續呼叫；失敗的 stop 世代會保持隔離
 
 宿主配置的記憶體由宿主 allocator 釋放；公開邊界不會傳遞 C++ STL、例外、`ImGuiContext*`、裸 `UObject*` 或宿主內部物件
 
@@ -340,7 +340,7 @@ backlane-plugin pack build\package\MyPlugin --output .\dist
 backlane-test-host --plugin .\dist\example.my-plugin --reload 10 --ticks 60
 ```
 
-`backlane-test-host` 是**沒有遊戲**的離線 fixture：它會載入你的包、跑若干 tick 與 reload，用來驗證生命週期與降級行為；該環境沒有真實的遊戲配接器，UE5 配接服務會保持 `UNAVAILABLE`，但外掛包本身仍應能正常載入與卸載
+`backlane-test-host` 是**沒有遊戲**的離線 fixture：它會載入你的包、跑若干 tick 與 reload，用來驗證生命週期與降級行為；該環境沒有真實的遊戲配接器，UE5 配接服務會保持 `UNAVAILABLE`，但插件包本身仍應能正常載入與卸載
 
 ## 9. 部署與熱重新載入
 
@@ -350,7 +350,7 @@ backlane-test-host --plugin .\dist\example.my-plugin --reload 10 --ticks 60
 2. 停止舊的 Scope；
 3. 只重新載入**變更的包及其相依閉包中的下游包**
 
-管理介面的 **Reload all** 可顯式觸發全量重新載入；啟用前會預檢 static / 受支援的 delay-load import、private CRT / system DLL 與同名的已載入模組；動態 `LoadLibrary` 的模組不在預檢範圍，外掛必須自行避免程序級的 DLL 名稱衝突
+管理介面的 **Reload all** 可顯式觸發全量重新載入；啟用前會預檢 static / 受支援的 delay-load import、private CRT / system DLL 與同名的已載入模組；動態 `LoadLibrary` 的模組不在預檢範圍，插件必須自行避免程序級的 DLL 名稱衝突
 
 ## 10. 分發
 
@@ -358,7 +358,7 @@ backlane-test-host --plugin .\dist\example.my-plugin --reload 10 --ticks 60
 - Debug / Release 都必須符合同一份 ABI 契約
 - 優先使用語意 snapshot 服務；確實需要原始記憶體時再顯式宣告 `memory-read` / `memory-write`
 
-要讓使用者直接在 **Plugins > 可用** 中安裝，需要把目錄包壓成根目錄結構正確的 ZIP，再發佈 `pluginmaster.json`；欄位、發佈順序與本地 `file://` 測試見[發佈第三方外掛](plugin-distribution.md)
+要讓使用者直接在 **Plugins > 可用** 中安裝，需要把目錄包壓成根目錄結構正確的 ZIP，再發佈 `pluginmaster.json`；欄位、發佈順序與本地 `file://` 測試見[發佈第三方插件](plugin-distribution.md)
 
 ## 範例一覽
 
@@ -371,6 +371,6 @@ backlane-test-host --plugin .\dist\example.my-plugin --reload 10 --ticks 60
 ## 相關
 
 - [API 參考](../api-reference/README.md) — 完整介面
-- [發佈第三方外掛](plugin-distribution.md) — ZIP、外掛列表與發佈流程
+- [發佈第三方插件](plugin-distribution.md) — ZIP、插件列表與發佈流程
 - [架構概覽 · ABI 邊界](architecture.md#abi-邊界)
 - [貢獻指南](contributing.md)

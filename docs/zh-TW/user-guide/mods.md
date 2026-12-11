@@ -82,9 +82,9 @@ Paks\~mods\
 頁面上的開關讀寫 `Backlane\config\pak-mods.json` 的 `enabled`，預設開啟，熱載入支援代理啟動、
 啟動時注入和執行中附加三條入口；作用中 Profile 必須透過 `ue5.pak` 的符號、ABI 和佈局校驗
 
-- 三種入口和遊戲內 Mod 管理外掛統一使用遊戲 `Binaries\Win64\Backlane\config\pak-mods.json`
+- 三種入口和遊戲內 Mod 管理插件統一使用遊戲 `Binaries\Win64\Backlane\config\pak-mods.json`
 - 該檔案尚不存在時讀取舊 Runtime 目錄的設定；首次儲存後以遊戲目錄為準
-- Launcher 和外掛對同一檔案加互斥鎖，重新讀取後原子儲存，保留手工指定的 `mods` 陣列等其他欄位
+- Launcher 和插件對同一檔案加互斥鎖，重新讀取後原子儲存，保留手工指定的 `mods` 陣列等其他欄位
 - 設定損毀時儲存報錯；Runtime 保留現有掛載並在狀態裡回報 `lastError`
 
 ```json
@@ -206,7 +206,7 @@ ModManager 重新整理網格時，只在插槽對應關係及材質身份連續
 使用新網格的預設材質，避免把舊皮膚紋理帶到新模型，被解除繫結且沒有其他相容使用者的舊實例不改寫父材質和貼圖；
 交易失敗時仍能恢復舊元件的材質繫結
 
-獨立的 **Mod 管理** 外掛和 Launcher 讀取 `.pak` / `.utoc` 目錄索引，按內部資源路徑自動分類，分類是兩層：
+獨立的 **Mod 管理** 插件和 Launcher 讀取 `.pak` / `.utoc` 目錄索引，按內部資源路徑自動分類，分類是兩層：
 每個角色一個大分組，分組內再按皮膚細分——零的普通服裝和泳裝分別落在 `Player_051` 下的 `female`、
 `female_swimsuit` 皮膚分組裡（索引裡的寫法是 `Player_051/female`、`Player_051/female_swimsuit`）
 同時支援多個皮膚的 mod 只歸到它覆蓋的第一個皮膚分組，
@@ -226,7 +226,7 @@ ModManager 重新整理網格時，只在插槽對應關係及材質身份連續
 GT3 RS 與 P1 都覆蓋 `Vehicle_037`，Tourbillon 覆蓋 `Vehicle_026`，覆蓋相同資源，或替換同一車型
 車身/藍圖的 mod 互斥；啟用其中一個會同時儲存關閉衝突項的選擇，IoStore 按資源路徑和 chunk ID 檢查，
 內容雜湊與長度相同的公共資源可以共存；內容不同或無法確認相同時仍互斥，讀取索引中繼資料，不掃描大資源檔案
-加密、缺少目錄索引或不支援的格式顯示分析不完整；不會憑壓縮檔或模組目錄名稱猜分類，外掛和 Launcher 共用解析與選擇邏輯
+加密、缺少目錄索引或不支援的格式顯示分析不完整；不會憑壓縮檔或模組目錄名稱猜分類，插件和 Launcher 共用解析與選擇邏輯
 手工設定若啟用了已知衝突項，Runtime 僅暫停衝突 Mod 的掛載變化並保留其原掛載，其他 Mod 繼續同步和熱替換
 衝突項列在狀態檔案的 `conflicts` 中，重新選擇一個變體後解除暫停
 
@@ -295,12 +295,12 @@ Launcher「管理模組」和遊戲內 Mod 管理都有「按資料夾分組」�
   `ItemName` 是角色名，`MeltPackID` 區分同一角色的不同身體——零有男、女兩位，因此顯示為「零（男）」
   「零（女）」；載具表 `DT_VehicleItemData` 的行名 `vehicleNNN` 對應 `Vehicle_0NN`，`ItemName` 是車型名，
   該用戶端的名字就是中文名，因此只記為 `zh-CN` 項目；本來就是拉丁字母的車型名另記一份 `en-US`
-- 遊戲更新後重新匯出即可：開發者測試外掛 `ModNameExport`（預設不建置、不安裝；`build.cmd testplugins`
+- 遊戲更新後重新匯出即可：開發者測試插件 `ModNameExport`（預設不建置、不安裝；`build.cmd testplugins`
   建置後隨 `TestPlugins` 元件安裝）在進入遊戲時讀這兩張表，只寫出
   `Backlane/state/plugins/backlane.mod-name-export/mod-group-names.json`，沒有其他中間檔案；該檔案在隨包表
   之後讀取，Launcher 下次重新整理模組頁就能用新名字，不需要改包
-- 遊戲內「Mod 管理」外掛用同一份名字：外掛包自帶 `Backlane/plugins/ModManager/assets/mod-groups.json`
-  （只含中文名，來源與隨包表相同，外掛只能讀自己包目錄裡的檔案），它在中文介面下顯示角色名和車型名，
+- 遊戲內「Mod 管理」插件用同一份名字：插件包自帶 `Backlane/plugins/ModManager/assets/mod-groups.json`
+  （只含中文名，來源與隨包表相同，插件只能讀自己包目錄裡的檔案），它在中文介面下顯示角色名和車型名，
   英文介面下顯示產生名 `Character 051` / `Vehicle 037`；改名不影響分類和互斥
 
 P1 範例 ZIP 內的輪轂選項是替代版本，應只匯入一套 `.pak/.utoc/.ucas`，同一 mod 目錄內的多個容器

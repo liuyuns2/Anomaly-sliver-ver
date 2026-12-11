@@ -39,7 +39,7 @@ typedef BacklaneStatusV1 (BACKLANE_CALL *BacklaneCommandCallbackV1)(void* user,
 
 - **ID**：`"backlane.config"` · **版本** 1 · **capability** `configuration`
 
-管理**外掛本地**的 JSON 文件：註冊 schema，然後讀 / 原子寫 / 遷移
+管理**插件本地**的 JSON 文件：註冊 schema，然後讀 / 原子寫 / 遷移
 宿主擁有持久化位置（`Backlane\config\plugins\`）
 
 ```c
@@ -70,7 +70,7 @@ typedef struct BacklaneConfigServiceV1 {
 
 ### C++ 設定儲存佇列
 
-`backlane/sdk/config_save_queue.hpp` 提供僅在外掛 DLL 內使用的
+`backlane/sdk/config_save_queue.hpp` 提供僅在插件 DLL 內使用的
 `backlane::sdk::ConfigSaveQueue`，不改變 C ABI，隨 SDK 一起安裝
 manifest 宣告 `backlane.config` / `backlane.scheduler` v1 以及
 `configuration` / `scheduler` capability
@@ -83,7 +83,7 @@ manifest 宣告 `backlane.config` / `backlane.scheduler` v1 以及
 
 `Flush()` 同步儲存待寫內容，只能在 Worker/Lifecycle 呼叫；沒有待寫內容或儲存成功回傳
 `true`，失敗回傳 `false`
-外掛應在 `on_stop` 中呼叫並處理結果，在 `on_unload` 才銷毀佇列
+插件應在 `on_stop` 中呼叫並處理結果，在 `on_unload` 才銷毀佇列
 佇列必須存活到所屬 generation 的非同步回呼全部結束
 `Reset()` 丟棄待寫內容，不取消已排程任務；它與重新 `Bind()` 都只能在回呼排空後於 Lifecycle 執行
 
@@ -93,7 +93,7 @@ manifest 宣告 `backlane.config` / `backlane.scheduler` v1 以及
 
 - **ID**：`"backlane.storage"` · **版本** 1 · **capability** `storage`
 
-外掛私有的原始檔案讀 / 原子寫 / 刪除（相對路徑）
+插件私有的原始檔案讀 / 原子寫 / 刪除（相對路徑）
 
 ```c
 typedef struct BacklaneStorageServiceV1 {
@@ -114,8 +114,8 @@ typedef struct BacklaneStorageServiceV1 {
 
 - **ID**：`"backlane.json"` · **版本** 1 · **capability** `json`
 
-為外掛提供作用域內的輕量 JSON DOM 解析 / 遍歷 / 序列化
-所有回傳的 handle 都繫結 plugin generation，外掛停止時由 Scope 統一失效；外掛也可以在不再使用時主動 `release`
+為插件提供作用域內的輕量 JSON DOM 解析 / 遍歷 / 序列化
+所有回傳的 handle 都繫結 plugin generation，插件停止時由 Scope 統一失效；插件也可以在不再使用時主動 `release`
 
 ```c
 typedef enum BacklaneJsonKindV1 {
@@ -175,7 +175,7 @@ typedef struct BacklaneProfileServiceV1 {
 } BacklaneProfileServiceV1;
 ```
 
-`load("compatibility.profile.json")` 從外掛目前 DLL generation 的套件快照中讀取
+`load("compatibility.profile.json")` 從插件目前 DLL generation 的套件快照中讀取
 `profile/compatibility.profile.json`，不存取使用者 state/config 目錄
 僅 Lifecycle/Worker 可呼叫；Game/Render 回傳 `UNAVAILABLE`
 輸入必須是 UTF-8 相對 `.json` 路徑，最多 512 位元組；拒絕絕對路徑、
@@ -186,10 +186,10 @@ typedef struct BacklaneProfileServiceV1 {
 回傳值是唯讀 `backlane.json` 文件 handle，使用該服務查詢並 `release`
 每個 child handle 獨立持有文件，釋放 root 不影響尚存的 child；所有 handle 均受 generation 和 PluginScope 管理
 C++ `LoadProfile` 回傳包含字串、佈局和候選的自有 `Profile` 快照，回傳前釋放暫時宿主 handle，
-無需外掛相依第三方 JSON 函式庫
-`Profile::symbol(name)` 對未宣告名稱拋出 `std::out_of_range`，外掛應在安裝 Hook 前檢查自身需要的欄位
+無需插件相依第三方 JSON 函式庫
+`Profile::symbol(name)` 對未宣告名稱拋出 `std::out_of_range`，插件應在安裝 Hook 前檢查自身需要的欄位
 
-同一個公開標頭檔還提供外掛側 C++ 輔助介面，隨獨立 SDK 安裝，不改變 C ABI：
+同一個公開標頭檔還提供插件側 C++ 輔助介面，隨獨立 SDK 安裝，不改變 C ABI：
 
 - `ProfileContract{game, module, section, contract}` 與 `LoadProfile(host, filename, expected)`：
   校驗呼叫方宣告的語義合約；`Profile::Matches` 可校驗既有快照
@@ -200,23 +200,23 @@ C++ `LoadProfile` 回傳包含字串、佈局和候選的自有 `Profile` 快照
   同一 Profile 的指定符號共用去重複掃描結果；`Resolve` 仍校驗唯一候選、呼叫目標及入口
   僅在本次初始化內使用快取
 - `ProfileSnapshot::Load(api, filename, expected, known_entries={}, batch_signatures=false, layout_symbol={})`：
-  載入與解析後發布外掛自有快照，提供 `Address`、`Selected`、`Pattern`、`Value`、`MatchesEntry`、`Document`
-  指定的佈局符號必須唯一解析成功；其他未解析符號位址為零，由外掛停用相依功能
+  載入與解析後發布插件自有快照，提供 `Address`、`Selected`、`Pattern`、`Value`、`MatchesEntry`、`Document`
+  指定的佈局符號必須唯一解析成功；其他未解析符號位址為零，由插件停用相依功能
   失敗不替換舊快照，呼叫方必須檢查回傳值；成功載入、賦值或銷毀會使舊的借用參照失效
   初始化和讀取不得並行
 
-這些介面沒有遊戲專用預設條件，佈局候選符號由外掛顯式指定
+這些介面沒有遊戲專用預設條件，佈局候選符號由插件顯式指定
 原有 `LoadProfile` 和
 `ResolveProfileSymbol` 保持可用
-詳見[外掛開發中的 Profile 範例](../developer-guide/plugin-development.md)
+詳見[插件開發中的 Profile 範例](../developer-guide/plugin-development.md)
 
-所有外掛共用倉庫 `schemas/plugin-profile.schema.json`（SDK 安裝到 `share/backlane/schemas/`）
+所有插件共用倉庫 `schemas/plugin-profile.schema.json`（SDK 安裝到 `share/backlane/schemas/`）
 `schemaVersion` 固定為 1，不接受未知根欄位、重複鍵或重複符號名：
 
 | 欄位 | 內容 |
 | --- | --- |
 | `game` / `module` / `section` | 遊戲識別字、模組名與 PE 節名 |
-| `contract` | 外掛實作的語義合約；不包含或匹配 Build identity |
+| `contract` | 插件實作的語義合約；不包含或匹配 Build identity |
 | `layout` | 名稱到 uint32 的共享偏移、尺寸與種子 |
 | `symbols` | 0–128 個 `{name, candidates}`，每個符號 1–16 個候選 |
 | 候選 `pattern` / `entry` | 空格分隔的十六進位位元組；僅 pattern 允許 `??`，entry 必須精確 |
@@ -228,7 +228,7 @@ C++ `ResolveProfileSymbol(signature, core, profile, name)` 使用現有 signatur
 成功結果的 `candidate` 借用輸入 profile，使用期間須保持該快照存活
 該 helper 還需
 `interop-signature` 和 `memory-read` capability
-Schema 校驗不等於佈局已適配，外掛仍須
+Schema 校驗不等於佈局已適配，插件仍須
 校驗語義合約、所需欄位和呼叫協定；不能用編譯期簽章或偏移作為失敗保底
 
 ---
@@ -269,7 +269,7 @@ typedef struct BacklaneDiagnosticsServiceV1 {
 ```
 
 > [!NOTE]
-> 這與[診斷命名管道協定](../user-guide/diagnostics-cli.md)是不同層：此處是外掛向宿主註冊自檢，管道協定是外部客戶端向 Runtime 發命令
+> 這與[診斷命名管道協定](../user-guide/diagnostics-cli.md)是不同層：此處是插件向宿主註冊自檢，管道協定是外部客戶端向 Runtime 發命令
 
 ---
 

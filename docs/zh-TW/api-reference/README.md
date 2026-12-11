@@ -2,18 +2,18 @@
 
 > 🌐 [English](../../en/api-reference/README.md) · [简体中文](../../api-reference/README.md) · 繁體中文
 
-這是 Backlane 外掛 **純 C ABI v1** 的完整參考，權威定義始終以 `include/backlane/sdk/` 下的標頭檔為準，本參考與之對應並補充語意說明
+這是 Backlane 插件 **純 C ABI v1** 的完整參考，權威定義始終以 `include/backlane/sdk/` 下的標頭檔為準，本參考與之對應並補充語意說明
 
-面向流程的講解見[外掛開發](../developer-guide/plugin-development.md)
+面向流程的講解見[插件開發](../developer-guide/plugin-development.md)
 
 ## 頁面
 
 | 頁面 | 內容 |
 | --- | --- |
-| [生命週期與 Core 服務](lifecycle-and-core.md) | 外掛入口、Host API、描述符、`backlane.core`、`plugin-state`、`localization` |
+| [生命週期與 Core 服務](lifecycle-and-core.md) | 插件入口、Host API、描述符、`backlane.core`、`plugin-state`、`localization` |
 | [平台作用域服務](platform-services.md) | `config`、`storage`、`runtime-info`、`diagnostics`、`scheduler`、`commands`、`notifications` |
 | [Interop 與記憶體](interop-and-memory.md) | `interop.signature`、`interop.hook`、`interop.patch`、記憶體 grant |
-| [外掛間 IPC](ipc.md) | `backlane.ipc` |
+| [插件間 IPC](ipc.md) | `backlane.ipc` |
 | [WebSocket 廣播](websocket.md) | `backlane.websocket` |
 | [本機網頁](web.md) | `backlane.web` |
 | [UI 服務](ui-services.md) | `backlane.ui`、`window`、`font`、`texture`、`input` |
@@ -24,7 +24,7 @@
 
 - 標頭檔為純 C（`extern "C"`），可同時被 C 與 C++ 編譯，C++ 可額外包含 `<backlane/sdk/cpp.hpp>`
 - 呼叫約定巨集 `BACKLANE_CALL` 在 Win32 上是 `__cdecl`
-- 外掛匯出巨集 `BACKLANE_SDK_EXPORT`（`__declspec(dllexport)`）
+- 插件匯出巨集 `BACKLANE_SDK_EXPORT`（`__declspec(dllexport)`）
 - 不跨越 DLL 邊界傳遞 STL、例外、RTTI 物件、裸 UE 物件或 `ImGuiContext*`
 
 ### 版本常量（`version.h`）
@@ -141,4 +141,4 @@ void*    user;             // 调用每个函数时作为第一个参数回传
 | `backlane.ue5.streaming-source` | 1 | `ue5-streaming-source` | [ue5.streaming-source](ue5-services.md#backlaneue5streaming-source) |
 | `backlane.ue5.assets` | 1 | `ue5-assets` | [ue5.assets](ue5-services.md#backlaneue5assets) |
 
-服務獨立版本化，`backlane.ue5.names` 目前為版本 2，`backlane.interop.signature` 支援版本 1 / 2 / 3，其餘列出的服務目前為版本 1，可選服務仍可能因 capability、活動 Profile 或 Feature gate 而不可用，外掛必須按服務粒度降級
+服務獨立版本化，`backlane.ue5.names` 目前為版本 2，`backlane.interop.signature` 支援版本 1 / 2 / 3，其餘列出的服務目前為版本 1，可選服務仍可能因 capability、活動 Profile 或 Feature gate 而不可用，插件必須按服務粒度降級

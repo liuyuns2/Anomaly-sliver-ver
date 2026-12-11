@@ -4,7 +4,7 @@
   "messages": {
     "plugin.description": "液態玻璃狀態列：影格率、1% Low、時間、CPU 佔用/頻率/功耗、記憶體佔用、GPU 佔用/頻率/溫度/功耗",
     "window.title": "狀態條",
-    "help": "關閉本視窗後狀態列會繼續顯示；要改設定，從外掛清單重新開啟本視窗",
+    "help": "關閉本視窗後狀態列會繼續顯示；要改設定，從插件清單重新開啟本視窗",
     "settings.position": "位置",
     "position.left": "左上",
     "position.center": "頂部居中",

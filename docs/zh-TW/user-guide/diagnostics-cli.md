@@ -116,12 +116,12 @@ Runtime 在遊戲程序內開了一個本機具名管道，只允許目前 Windo
 
 回應保留 `protocol`、`version`、`type`、`id` 和 `ok`；成功結果位於 `result`，錯誤使用帶穩定 `code` / `message` 的 `error`
 
-`status` 回應中的 Runtime 欄位包含服務、外掛和資源診斷資訊
+`status` 回應中的 Runtime 欄位包含服務、插件和資源診斷資訊
 具體欄位以目前版本的 `status` 輸出為準
 
 > [!NOTE]
-> 該協定用於**診斷**，不是外掛間 IPC
-> 外掛之間通訊使用 [`backlane.ipc`](../api-reference/ipc.md)
+> 該協定用於**診斷**，不是插件間 IPC
+> 插件之間通訊使用 [`backlane.ipc`](../api-reference/ipc.md)
 
 ## 相關
 

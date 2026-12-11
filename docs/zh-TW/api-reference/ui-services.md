@@ -221,7 +221,7 @@ typedef struct BacklaneUiServiceV1 {
 } BacklaneUiServiceV1;
 ```
 
-可選尾欄位呼叫前必須檢查 `struct_size`，`get_layout_metrics` 在 Draw 中讀取目前內容區與縮放後的控制項尺寸；`draw_screen_text` 使用外掛視窗下方的背景繪製層
+可選尾欄位呼叫前必須檢查 `struct_size`，`get_layout_metrics` 在 Draw 中讀取目前內容區與縮放後的控制項尺寸；`draw_screen_text` 使用插件視窗下方的背景繪製層
 
 
 
@@ -240,10 +240,10 @@ typedef struct BacklaneUiServiceV1 {
 | `draw_entity_bbox` | 用 Unreal rotator 約定投影一個軸對齊世界盒並在前景繪製；僅當可見時回傳 1 |
 | `draw_entity_box3d` | 投影並繪製世界盒的全部 12 條稜 |
 | `draw_entity_label` | 投影盒並在其 2D 邊界上方繪製置中標籤 |
-| `draw_screen_primitives` | 一次提交一批位於外掛視窗下方的螢幕空間線段、矩形或圓形；可在 `on_draw` 或 `on_overlay` 中呼叫 |
+| `draw_screen_primitives` | 一次提交一批位於插件視窗下方的螢幕空間線段、矩形或圓形；可在 `on_draw` 或 `on_overlay` 中呼叫 |
 
 > [!NOTE]
-> `draw_entity_*`（ESP 繪製）需要 `entity-esp` capability，它們僅為 ABI v1 相容而保留；新外掛應使用
+> `draw_entity_*`（ESP 繪製）需要 `entity-esp` capability，它們僅為 ABI v1 相容而保留；新插件應使用
 > [`backlane.ue5.ahud`](ue5-services.md#backlaneue5ahud) 的 Game-thread 繪製回呼，`Entity ESP` 已採用該路徑
 > `BacklanePluginDescriptorV1::on_draw` 收到的 `ui` 就是 `BacklaneUiServiceV1*`
 
@@ -286,12 +286,12 @@ typedef enum BacklaneUiTabItemFlagsV1 {
 `same_line(0, spacing)` 可在相鄰控制項之間使用固定小間隔；`set_cursor_pos_x` 接受視窗本地 X 座標
 服務表尾部欄位必須先用 `struct_size` 檢查後再呼叫，以相容尚未提供這些選用控制項的 V1 宿主
 
-`draw_screen_primitives` 是 append-only 的批次繪製入口，外掛應先在自有緩衝區建構完整陣列再呼叫一次；
-宿主在呼叫期間複製繪製資料，不保留陣列指標，圖元位於外掛視窗下方，因此選單會正常遮住世界標記
-批次繪製比逐圖元呼叫 AHUD `ProcessEvent` 更適合骨骼點、軌跡和大量除錯標記；宿主或外掛不支援
+`draw_screen_primitives` 是 append-only 的批次繪製入口，插件應先在自有緩衝區建構完整陣列再呼叫一次；
+宿主在呼叫期間複製繪製資料，不保留陣列指標，圖元位於插件視窗下方，因此選單會正常遮住世界標記
+批次繪製比逐圖元呼叫 AHUD `ProcessEvent` 更適合骨骼點、軌跡和大量除錯標記；宿主或插件不支援
 該欄位時，應保留既有繪製路徑作為降級
 
-需要在外掛視窗關閉後繼續顯示的覆蓋層應透過 `BacklanePluginDescriptorV1::on_overlay` 提交，而不是依賴
+需要在插件視窗關閉後繼續顯示的覆蓋層應透過 `BacklanePluginDescriptorV1::on_overlay` 提交，而不是依賴
 `on_draw`，`on_overlay` 不參與視窗顯示狀態，適合骨骼、軌跡和持續存在的除錯標記
 
 `set_next_item_width(width)` 僅影響下一個輸入或滑桿，負值表示從目前內容區域右邊緣保留的距離，例如 `-52` 為右側標籤保留 52 像素，數值輸入框佔用其餘寬度；原生加減按鈕保持正常尺寸，呼叫前檢查 `struct_size` 和函數指標，`begin_child` 的 `BACKLANE_UI_CHILD_V1_AUTO_RESIZE_Y`（`1u << 5u`）讓面板依實際內容計算高度；不要用占滿剩餘高度的子面板冒充內容高度
@@ -321,7 +321,7 @@ typedef struct BacklaneUiGlassStyleV1 {
 
 ## UI 資源服務（`ui_resources.h`）
 
-以下資源服務與 `backlane.input` 讓外掛擁有 scoped 的視窗、字型、紋理與輸入，無需接觸 ImGui 型別，所有 handle 繫結 generation
+以下資源服務與 `backlane.input` 讓插件擁有 scoped 的視窗、字型、紋理與輸入，無需接觸 ImGui 型別，所有 handle 繫結 generation
 
 ### `backlane.window`
 
@@ -353,9 +353,9 @@ typedef struct BacklaneWindowServiceV1 {
 } BacklaneWindowServiceV1;
 ```
 
-宿主管理視窗的持久配置與可見性；`begin` / `end` 在 `on_draw` 內包圍視窗內容，外掛一旦註冊
-managed window，外掛清單中的開啟/隱藏狀態就由同一 generation 下的視窗群組統一驅動：關閉最後一個
-視窗會把外掛 UI 標記為隱藏，從外掛清單重新開啟時會恢復 `default_open` 視窗；如果沒有視窗宣告
+宿主管理視窗的持久配置與可見性；`begin` / `end` 在 `on_draw` 內包圍視窗內容，插件一旦註冊
+managed window，插件清單中的開啟/隱藏狀態就由同一 generation 下的視窗群組統一驅動：關閉最後一個
+視窗會把插件 UI 標記為隱藏，從插件清單重新開啟時會恢復 `default_open` 視窗；如果沒有視窗宣告
 `default_open`，宿主會恢復一個確定的回退視窗，隱藏視窗群組會關閉全部視窗，重新開啟已部分可見的
 視窗群組不會額外開啟原本關閉的輔助視窗
 
@@ -388,7 +388,7 @@ typedef struct BacklaneFontServiceV1 {
 } BacklaneFontServiceV1;
 ```
 
-字型非同步載入：`request` 回傳控制代碼，`state` 回報 `QUEUED` / `READY` / `FAILED` / `STALE_DEVICE`；就緒後用 `push` / `pop` 在繪製中切換字型，資源未就緒時外掛應降級繪製
+字型非同步載入：`request` 回傳控制代碼，`state` 回報 `QUEUED` / `READY` / `FAILED` / `STALE_DEVICE`；就緒後用 `push` / `pop` 在繪製中切換字型，資源未就緒時插件應降級繪製
 
 ### `backlane.texture`
 
@@ -472,7 +472,7 @@ typedef enum BacklaneGpuTextureFlagsV1 {
 查詢到 `QUEUED`，資源計入同一快取預算，描述符和資源依提交柵欄延遲銷毀，停止或重新載入由 Scope 撤銷
 這是獨立的版本化服務，原 `BacklaneTextureServiceV1` 配置不變；使用方需要在 manifest 宣告服務相依
 
-`read_rgba8` 是選用的 Worker 專用尾欄位：Render 提交 GPU 複製，Worker 等待並複製像素，取消跟隨外掛 Scope，目標緩衝區必須容納 `width * height * 4` 位元組，上限為 `2048 * 2048 * 4`；呼叫前檢查 `struct_size`，`ALL_SHADER_STAGES` 要求生產者將資源保留為像素與計算著色器均可讀的狀態
+`read_rgba8` 是選用的 Worker 專用尾欄位：Render 提交 GPU 複製，Worker 等待並複製像素，取消跟隨插件 Scope，目標緩衝區必須容納 `width * height * 4` 位元組，上限為 `2048 * 2048 * 4`；呼叫前檢查 `struct_size`，`ALL_SHADER_STAGES` 要求生產者將資源保留為像素與計算著色器均可讀的狀態
 
 ### `backlane.input`
 

@@ -1,6 +1,6 @@
-# 外掛間 IPC
+# 插件間 IPC
 
-對應標頭檔：`services/ipc.h`，這是外掛之間通訊的**唯一**機制，它不是[診斷管道協定](../user-guide/diagnostics-cli.md)，所有端點、訂閱與 pending call 資源繫結到外掛 ID 與 generation，載荷是有界、呼叫方所有的位元組，通用約定見 [API 參考總覽](README.md)
+對應標頭檔：`services/ipc.h`，這是插件之間通訊的**唯一**機制，它不是[診斷管道協定](../user-guide/diagnostics-cli.md)，所有端點、訂閱與 pending call 資源繫結到插件 ID 與 generation，載荷是有界、呼叫方所有的位元組，通用約定見 [API 參考總覽](README.md)
 
 - **ID**：`"backlane.ipc"` · **版本** 1 · **capability** `ipc`
 - **schema hash 大小**：`BACKLANE_IPC_SCHEMA_HASH_V1_SIZE` = 32 位元組
@@ -118,4 +118,4 @@ typedef struct BacklaneIpcServiceV1 {
 | `publish` | provider 端點發布事件 |
 
 > [!NOTE]
-> 相依關係：若 selector 要求的 provider 屬於未宣告的相依，宿主可能回傳 `BACKLANE_IPC_ERROR_V1_DEPENDENCY_REQUIRED`，所有端點、訂閱與 pending call 資源都繫結外掛 ID 與 generation，其所有權模型見[架構概覽 · 所有權與生命週期](../developer-guide/architecture.md#所有權與生命週期)
+> 相依關係：若 selector 要求的 provider 屬於未宣告的相依，宿主可能回傳 `BACKLANE_IPC_ERROR_V1_DEPENDENCY_REQUIRED`，所有端點、訂閱與 pending call 資源都繫結插件 ID 與 generation，其所有權模型見[架構概覽 · 所有權與生命週期](../developer-guide/architecture.md#所有權與生命週期)

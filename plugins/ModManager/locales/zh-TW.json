@@ -34,7 +34,7 @@
     "status.view_save_failed": "無法儲存分組設定",
     "status.view_load_failed": "無法讀取分組設定",
     "status.catalog_failed": "讀取失敗：{0}",
-    "status.worker_failed": "刷新已停止，請重新載入外掛",
+    "status.worker_failed": "刷新已停止，請重新載入插件",
     "status.queued": "等待處理",
     "status.unavailable": "遊戲介面不可用",
     "status.profile_unavailable": "Profile 不匹配，無法重新整理",

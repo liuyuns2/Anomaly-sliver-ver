@@ -45,21 +45,21 @@ ManagedDirectory=state/profiles/managed
 
 | 欄位 | 說明 |
 | --- | --- |
-| `Enabled` | 是否啟用平台（UI 與外掛宿主） |
+| `Enabled` | 是否啟用平台（UI 與插件宿主） |
 | `Visible` | 啟動時介面是否可見，預設 `0`；按 `Insert` 手動呼出 |
 | `Embedded` | `1` 啟用 D3D12 交換鏈內嵌模式（遊戲內介面） |
 | `AttachToProcessWindow` | 僅在關閉內嵌模式、使用 Win32 回退後端時生效；獨立示範程式一律使用普通視窗 |
 | `ToggleKey` | 呼出 / 摺疊介面的 Win32 虛擬鍵碼，預設 `45` 即 `VK_INSERT`；建議直接在 **Backlane Launcher > 啟動設定** 中按鍵修改 |
 | `HideAllKey` | 隱藏 / 恢復全部 Backlane 視窗和疊加內容，包含鎖定視窗與 ESP，預設 `46` 即 `Delete`；可在啟動器設定中修改，不能與 `ToggleKey` 相同 |
 | `Language` | UI 語言，見下文 |
-| `PluginDirectory` | 外掛目錄（相對於 `Backlane\`），預設 `plugins` |
+| `PluginDirectory` | 插件目錄（相對於 `Backlane\`），預設 `plugins` |
 
 ### [Performance]
 
 | 欄位 | 說明 |
 | --- | --- |
-| `UpdateSlowMilliseconds` | 判定外掛 `on_update` 回呼為「慢」的閾值（毫秒） |
-| `DrawSlowMilliseconds` | 判定外掛 `on_draw` 回呼為「慢」的閾值（毫秒） |
+| `UpdateSlowMilliseconds` | 判定插件 `on_update` 回呼為「慢」的閾值（毫秒） |
+| `DrawSlowMilliseconds` | 判定插件 `on_draw` 回呼為「慢」的閾值（毫秒） |
 | `PlayerSnapshotTickInterval` | 玩家快照的取樣間隔（tick） |
 | `EntitySnapshotTickInterval` | 實體快照的取樣間隔（tick） |
 | `ActorSnapshotTickInterval` | 全關卡 actor 快照的重掃間隔（tick，預設 60），調大減少掃描開銷，調小讓銷毀/新生成的 actor 更快反映到快照 |
@@ -117,14 +117,14 @@ Runtime 的選擇順序是：本機覆蓋 > 更新來源下發 > 執行包自帶
 
 完整欄位、三種背景填充方式和網頁貼紙編輯器的用法見[主題與背景](theme.md)
 
-## 第三方外掛（plugin-repositories.json）
+## 第三方插件（plugin-repositories.json）
 
-日常新增、下載、更新和解除安裝外掛的步驟見[第三方外掛](third-party-plugins.md)
+日常新增、下載、更新和解除安裝插件的步驟見[第三方插件](third-party-plugins.md)
 這裡僅說明設定檔格式
 
-`Backlane\plugin-repositories.json` 儲存 **Plugins > 第三方外掛** 中的外掛來源位址
-執行包預設不預置外掛來源；新增的位址以 JSON 為準
-外掛來源和下載位址預設必須使用 HTTPS
+`Backlane\plugin-repositories.json` 儲存 **Plugins > 第三方插件** 中的插件來源位址
+執行包預設不預置插件來源；新增的位址以 JSON 為準
+插件來源和下載位址預設必須使用 HTTPS
 `file://` 只供本機測試，需要明確設定 `"allowInsecureSources": true`
 
 ```json
@@ -141,12 +141,12 @@ Runtime 的選擇順序是：本機覆蓋 > 更新來源下發 > 執行包自帶
 }
 ```
 
-在介面中套用外掛來源後會立即重新整理，不需要重新啟動 Runtime
+在介面中套用插件來源後會立即重新整理，不需要重新啟動 Runtime
 如果網路重新整理失敗，介面仍會顯示上一次成功取得的清單
-安裝時會重新下載外掛包，並檢查 ZIP 路徑、Manifest ID、版本、遊戲、Plugin API 和入口 DLL
+安裝時會重新下載插件包，並檢查 ZIP 路徑、Manifest ID、版本、遊戲、Plugin API 和入口 DLL
 
-從外掛來源安裝的外掛可以在操作選單中解除安裝
-解除安裝只刪除外掛包，`Backlane\config\plugins\` 中的設定會保留
+從插件來源安裝的插件可以在操作選單中解除安裝
+解除安裝只刪除插件包，`Backlane\config\plugins\` 中的設定會保留
 
 ## 簽章更新來源（repository.json）
 
@@ -176,7 +176,7 @@ Runtime 的選擇順序是：本機覆蓋 > 更新來源下發 > 執行包自帶
 ## 外部宿主 DLL（`config\hosts.json`）
 
 有些宿主必須在遊戲建立圖形裝置之前裝好 hook，因此 Runtime 在 Core 初始化最前面留了一個載入點，
-與外掛系統無關
+與插件系統無關
 只有一個設定檔：
 
 `Backlane\config\hosts.json`
@@ -221,4 +221,4 @@ Runtime 的選擇順序是：本機覆蓋 > 更新來源下發 > 執行包自帶
 ## 相關
 
 - [UE5 Build Profile](ue5-profiles.md) — 簽章與結構偏移
-- [外掛的持久化設定](../developer-guide/plugin-development.md) — 外掛自身的 JSON 設定存放在 `Backlane\config\plugins\`
+- [插件的持久化設定](../developer-guide/plugin-development.md) — 插件自身的 JSON 設定存放在 `Backlane\config\plugins\`

@@ -3,9 +3,9 @@
 對應標頭檔：`plugin.h`、`services/core.h`、`services/plugin_state.h`、`services/localization.h`
 通用約定見 [API 參考總覽](README.md)
 
-## 外掛進入點
+## 插件進入點
 
-外掛 DLL 匯出一個名為 `BacklanePluginEntryV1`（= `BACKLANE_PLUGIN_V1_ENTRY_NAME`）的函式，宿主呼叫它來填寫描述元：
+插件 DLL 匯出一個名為 `BacklanePluginEntryV1`（= `BACKLANE_PLUGIN_V1_ENTRY_NAME`）的函式，宿主呼叫它來填寫描述元：
 
 ```c
 typedef BacklaneStatusV1 (BACKLANE_CALL *BacklanePluginEntryV1Fn)(
@@ -35,23 +35,23 @@ typedef struct BacklanePluginDescriptorV1 {
 | 欄位 | 說明 |
 | --- | --- |
 | `api_major` / `api_minor` | 填 `BACKLANE_PLUGIN_API_V1_MAJOR` / `_MINOR` |
-| `id` / `name` / `author` / `version` | 外掛中繼資料（與 Manifest 一致） |
+| `id` / `name` / `author` / `version` | 插件中繼資料（與 Manifest 一致） |
 | `on_load` | 查詢服務、註冊資源；透過 `plugin_context` 回傳自有上下文指標 |
 | `on_start` | 啟用 |
 | `on_stop` | 在 `deadline_milliseconds` 內停止並提交狀態 |
 | `on_unload` | 卸載前清理 |
 | `on_update` | 每個 tick 的邏輯更新（Game 域）；可為 `NULL` |
 | `on_draw` | 每影格繪製（Render 域）；可為 `NULL` |
-| `on_overlay` | 每個渲染影格都會呼叫（Render 域），不受外掛視窗是否開啟影響；只用於 `draw_screen_primitives` 等持久世界覆蓋層，可為 `NULL` |
+| `on_overlay` | 每個渲染影格都會呼叫（Render 域），不受插件視窗是否開啟影響；只用於 `draw_screen_primitives` 等持久世界覆蓋層，可為 `NULL` |
 
 停用或熱重新載入時，宿主先凍結一般回呼來源並等待已在執行的回呼結束，再呼叫 `on_stop`
-外掛在 `on_stop` 中仍可釋放自己註冊的 hook 與其他 scoped 資源；宿主隨後回收剩餘資源作為保底
-若保底回收仍無法安全 drain，外掛 generation 會進入 quarantine，而不會直接卸載其 DLL
+插件在 `on_stop` 中仍可釋放自己註冊的 hook 與其他 scoped 資源；宿主隨後回收剩餘資源作為保底
+若保底回收仍無法安全 drain，插件 generation 會進入 quarantine，而不會直接卸載其 DLL
 
 `on_overlay` 是 V1 描述元尾端的選用欄位
-宿主只有在 `struct_size` 涵蓋該欄位且回呼非空時才會呼叫；外掛需要相容舊宿主時可保留 `on_draw` 中的降級繪製路徑
+宿主只有在 `struct_size` 涵蓋該欄位且回呼非空時才會呼叫；插件需要相容舊宿主時可保留 `on_draw` 中的降級繪製路徑
 
-回呼的執行緒域見[外掛開發 · 生命週期](../developer-guide/plugin-development.md#3-生命週期與入口)
+回呼的執行緒域見[插件開發 · 生命週期](../developer-guide/plugin-development.md#3-生命週期與入口)
 
 ### `BacklaneHostApiV1`
 
@@ -92,7 +92,7 @@ typedef struct BacklaneCoreServiceV1 {
 | `log(level, message)` | 寫日誌，`level` 見下表 |
 | `read_memory(address, destination)` | 讀取程序記憶體到 `destination`；需要 `memory-read`，否則 `PERMISSION_DENIED` |
 | `write_memory(address, source)` | 寫入程序記憶體；需要 `memory-write`，否則 `PERMISSION_DENIED` |
-| `plugin_directory(destination, inout_size)` | 取得本外掛套件目錄（兩段式緩衝協定） |
+| `plugin_directory(destination, inout_size)` | 取得本插件套件目錄（兩段式緩衝協定） |
 
 日誌層級 `BacklaneCoreLogLevelV1`：`TRACE=0`、`INFO=1`、`WARNING=2`、`ERROR=3`
 
@@ -111,7 +111,7 @@ typedef struct BacklanePluginStateServiceV1 {
 } BacklanePluginStateServiceV1;
 ```
 
-`directory` 回傳外掛私有狀態目錄（兩段式緩衝協定）
+`directory` 回傳插件私有狀態目錄（兩段式緩衝協定）
 持久化的結構化設定建議用 [`backlane.config`](platform-services.md#backlaneconfig)
 
 ---
@@ -141,7 +141,7 @@ typedef struct BacklaneLocalizationServiceV1 {
 
 ### 文案目錄
 
-外掛用它自己的套件目錄裡的 `locales/<locale>.json` 提供翻譯（與 `manifest.json` 同層，檔名即 locale 名）：
+插件用它自己的套件目錄裡的 `locales/<locale>.json` 提供翻譯（與 `manifest.json` 同層，檔名即 locale 名）：
 
 ```json
 {
@@ -164,7 +164,7 @@ typedef struct BacklaneLocalizationServiceV1 {
 | 佔位符 | 只允許 `{0}`..`{7}`，字面花括號寫 `{{` / `}}`；**中文條目的佔位符集合必須與英文回退完全一致**，否則該條靜默回退英文 |
 | 體積 | 檔案 ≤1 MiB，條目 ≤4096 |
 
-**目錄是整體生效的**：只要有一條不合規（key 非法、訊息為空、花括號未跳脫、佔位符寫法錯誤等），整個目錄會被判為無效，該外掛的每一次 `translate` 都退回英文，日誌裡只留一條 `plugin localization fallback`
+**目錄是整體生效的**：只要有一條不合規（key 非法、訊息為空、花括號未跳脫、佔位符寫法錯誤等），整個目錄會被判為無效，該插件的每一次 `translate` 都退回英文，日誌裡只留一條 `plugin localization fallback`
 新增條目後要整體校驗，不要指望單條容錯
 
 宿主另外從同一個目錄讀兩個固定 key 用於管理介面：`window.title` 作顯示名、`plugin.description` 作簡介，缺少時才回退到 manifest 的 `name` / `description`
@@ -173,7 +173,7 @@ typedef struct BacklaneLocalizationServiceV1 {
 目前語言在程序生命週期內固定，切換語言需重新啟動遊戲程序，所以文案可以在產生它的位置直接解析，不必延後到繪製
 
 C++ 側直接用 SDK 的 `backlane::sdk::Localizer`（`include/backlane/sdk/localization.hpp`），它封裝 `Text` / `Format` / `Label` 與超長訊息的兩段式重試；`Locale()` 從同一個已儲存的服務表讀取目前語言，可用於網頁的 `lang` 和日期／數字格式
-用法見 [外掛開發 · 文本本地化](../developer-guide/plugin-development.md#文字本地化)
+用法見 [插件開發 · 文本本地化](../developer-guide/plugin-development.md#文字本地化)
 
 
 ## `backlane.mods`（v1）
@@ -181,7 +181,7 @@ C++ 側直接用 SDK 的 `backlane::sdk::Localizer`（`include/backlane/sdk/loca
 標頭檔：`backlane/sdk/services/mods.h`，capability：`mods`
 由目前程序的 Pak Runtime 發布
 所有服務表與列結構都帶 `struct_size`，呼叫前檢查所需尾欄位
-服務受外掛 generation lease 約束
+服務受插件 generation lease 約束
 
 | 方法 | 執行緒 | 語義 |
 | --- | --- | --- |
@@ -192,7 +192,7 @@ C++ 側直接用 SDK 的 `backlane::sdk::Localizer`（`include/backlane/sdk/loca
 | `synchronize` | Worker | 套用儲存的選擇並核對掛載集合；不執行 UObject 清理，仍保留原版指令碼或選擇暫存時回傳 CONFLICT，不能回報為完整套用 |
 | `prepare_world_reload` | Worker | V1 尾端擴展；凍結一次完整選擇，固定來源檔案，並同步遍歷 Mod 套件及遊戲/補丁的反向相依閉包，回傳交易 handle；visitor 回傳 0 則取消 |
 | `commit_world_reload` | Game | 只能在指定舊世界結束 Actor、退役舊套件名後呼叫；卸載舊容器及原版回退套件，依準備好的讀取順序掛載原始 Mod，不執行文案/設定/目錄 I/O |
-| `finish_world_reload` | 任意 | 釋放未使用或已提交的交易；宿主同樣在外掛 Scope 撤銷時釋放，不能跨外掛或 generation 使用 handle |
+| `finish_world_reload` | 任意 | 釋放未使用或已提交的交易；宿主同樣在插件 Scope 撤銷時釋放，不能跨插件或 generation 使用 handle |
 
 讀取這三個尾欄位前檢查 `struct_size >= offsetof(BacklaneModsServiceV1, finish_world_reload) + sizeof(service.finish_world_reload)`
 準備階段不會把 Mod 的藍圖、結構體或列舉替換成遊戲版本；掛載成功也不證明舊 UObject 已回收
