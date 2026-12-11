@@ -65,7 +65,7 @@
 
 ### 🔌 內建外掛
 
-執行包內提供 **4 個**內建外掛，全部預設關閉、按需啟用。每個外掛的完整說明見[內建外掛](docs/user-guide/built-in-plugins.md)。
+執行包內提供 **4 個**內建外掛，全部預設關閉、按需啟用。每個外掛的完整說明見[內建外掛](docs/zh-TW/user-guide/built-in-plugins.md)。
 
 **介面與資訊顯示**
 
@@ -92,7 +92,7 @@
 | **已安裝** | 啟用、停用、重新載入或解除安裝外掛 |
 | **第三方外掛** | 加入、停用或移除外掛來源 |
 
-執行包預設不預置外掛來源，設定檔為 `Backlane\plugin-repositories.json`。可以在介面中加入自己信任且支援 `sp` 的 HTTPS 外掛來源。完整步驟見[第三方外掛](docs/user-guide/third-party-plugins.md)。
+執行包預設不預置外掛來源，設定檔為 `Backlane\plugin-repositories.json`。可以在介面中加入自己信任且支援 `sp` 的 HTTPS 外掛來源。完整步驟見[第三方外掛](docs/zh-TW/user-guide/third-party-plugins.md)。
 
 > [!WARNING]
 > 第三方外掛是會在遊戲程序中執行的原生 DLL，不是受限腳本。外掛列表和外掛包目前沒有發布者簽章；Backlane 會檢查下載網址、ZIP 路徑、Manifest、版本、遊戲與 API 是否相符，但這些檢查不能證明外掛本身安全。只安裝你信任的來源和作者提供的外掛。
@@ -102,7 +102,7 @@
 > [!NOTE]
 > 一般使用者無需建置原始碼。下載 `Backlane-<版本號>-runtime.zip` 並完整解壓縮，執行其中的 `BacklaneLauncher.exe`，在 **啟動** 頁確認路徑後用 **注入模式** 附加到遊戲即可：這是預設推薦的方式，不會往遊戲目錄寫入任何檔案。
 
-1. 下載並**完整解壓縮** Runtime（不要在壓縮檔裡執行，也不要只拿出 `BacklaneLauncher.exe`），步驟見[安裝與更新](docs/user-guide/installation.md)。
+1. 下載並**完整解壓縮** Runtime（不要在壓縮檔裡執行，也不要只拿出 `BacklaneLauncher.exe`），步驟見[安裝與更新](docs/zh-TW/user-guide/installation.md)。
 2. 開啟啟動器的 **啟動** 頁，確認上方兩處路徑：**啟動器目錄** 指向官方 `Launcher.exe`，**遊戲目錄** 指向直接包含 `SilverPalaceClient-Win64-Shipping.exe` 的資料夾。路徑不對就點右側按鈕重選。
 3. 頁面下方保持預設的 **注入模式**，按遊戲當前狀態選一個按鈕：
    - 遊戲還沒開：點 **啟動並附加**，啟動器會拉起官方啟動器，等待這次新起的 `SilverPalaceClient-Win64-Shipping.exe`，再把 Core 映射進去。
@@ -118,37 +118,37 @@
 .\build.cmd
 ```
 
-`build.cmd` 是唯一受支援建置路徑（CMake Preset `windows-vs2022` + `windows-relwithdebinfo`）的薄包裝器，設定 → 建置後產生可直接部署的執行包。預設只建置 Runtime、Tools 與 SDK，開發夾具和 PDB 用 `build.cmd fixtures|symbols` 按需開啟。詳見[從原始碼建置](docs/developer-guide/building.md)。
+`build.cmd` 是唯一受支援建置路徑（CMake Preset `windows-vs2022` + `windows-relwithdebinfo`）的薄包裝器，設定 → 建置後產生可直接部署的執行包。預設只建置 Runtime、Tools 與 SDK，開發夾具和 PDB 用 `build.cmd fixtures|symbols` 按需開啟。詳見[從原始碼建置](docs/zh-TW/developer-guide/building.md)。
 
 ## 📚 文件
 
 | 文件集 | 面向 | 內容 |
 | --- | --- | --- |
-| [📘 使用者文件](docs/user-guide/README.md) | 使用者 | 安裝、內建與第三方外掛、更新、設定和故障排除 |
-| [🛠️ 開發者文件](docs/developer-guide/README.md) | 外掛作者與框架貢獻者 | 外掛開發與發布、從原始碼建置、架構和貢獻流程 |
-| [📑 API 參考](docs/api-reference/README.md) | 外掛作者 | 完整的純 C ABI v1：生命週期、全部服務表、Manifest 與 capability |
+| [📘 使用者文件](docs/zh-TW/user-guide/README.md) | 使用者 | 安裝、內建與第三方外掛、更新、設定和故障排除 |
+| [🛠️ 開發者文件](docs/zh-TW/developer-guide/README.md) | 外掛作者與框架貢獻者 | 外掛開發與發布、從原始碼建置、架構和貢獻流程 |
+| [📑 API 參考](docs/zh-TW/api-reference/README.md) | 外掛作者 | 完整的純 C ABI v1：生命週期、全部服務表、Manifest 與 capability |
 
-專案級參考：[架構概覽](docs/developer-guide/architecture.md)（模組邊界與依賴方向）與 [`AGENTS.md`](AGENTS.md)（協作約定）。
+專案級參考：[架構概覽](docs/zh-TW/developer-guide/architecture.md)（模組邊界與依賴方向）與 [`AGENTS.md`](AGENTS.md)（協作約定）。
 
 ## ❓ 常見問題
 
 > [!TIP]
-> 更多問題見[故障排除與 FAQ](docs/user-guide/troubleshooting.md)。
+> 更多問題見[故障排除與 FAQ](docs/zh-TW/user-guide/troubleshooting.md)。
 
 - **按 `Insert` 沒反應？** 在啟動器 **設定 → 啟動設定** 中按鍵修改主視窗快捷鍵；也可編輯 `backlane.ini` 的 `[Platform] ToggleKey`（Win32 虛擬鍵碼，預設 `45` = `VK_INSERT`）。
 - **注入模式點不動？** 代理已啟用時注入按鈕會停用，先到 **啟動 → 代理模式** 點 **停用** 並退出遊戲；**啟動並附加** 只在沒有正在執行的 `SilverPalaceClient-Win64-Shipping.exe` 時可用，遊戲已經在跑就用 **注入到執行中的程序**。
-- **「可用」裡沒有外掛？** 到 **Plugins > 第三方外掛** 加入支援 `sp` 的外掛來源，並確認總開關和外掛來源都已啟用，再回到 **可用** 點擊重新整理。詳見[第三方外掛](docs/user-guide/third-party-plugins.md)。
+- **「可用」裡沒有外掛？** 到 **Plugins > 第三方外掛** 加入支援 `sp` 的外掛來源，並確認總開關和外掛來源都已啟用，再回到 **可用** 點擊重新整理。詳見[第三方外掛](docs/zh-TW/user-guide/third-party-plugins.md)。
 - **第三方外掛安裝失敗？** 常見原因是下載網址不可用、ZIP 結構不對，或外掛 ID、版本、遊戲和 API 與列表不一致。介面會顯示失敗原因，詳細記錄在 `Backlane\backlane-platform.log`。
 - **外掛載入失敗？** 確認它是含 `manifest.json` 的目錄包；根層級 DLL 與無 Manifest 的目錄不會被載入。
-- **依賴遊戲的功能顯示不可用？** 通常是活動 Profile 中缺少所需簽章，或符號、布局校驗未通過。見 [UE5 Profile](docs/user-guide/ue5-profiles.md)。
+- **依賴遊戲的功能顯示不可用？** 通常是活動 Profile 中缺少所需簽章，或符號、布局校驗未通過。見 [UE5 Profile](docs/zh-TW/user-guide/ue5-profiles.md)。
 
 ## 💻 開發指南
 
-- [從原始碼建置](docs/developer-guide/building.md) — 環境、`build.cmd`、驗證與發布打包
-- [架構概覽](docs/developer-guide/architecture.md) — 執行緒域、ServiceGraph、所有權與 ABI 邊界
-- [外掛開發](docs/developer-guide/plugin-development.md) — SDK、Manifest、capability、生命週期與熱重載
-- [發布第三方外掛](docs/developer-guide/plugin-distribution.md) — 打包 ZIP、設定線上外掛來源 JSON、發布與驗證
-- [貢獻指南](docs/developer-guide/contributing.md) — 工作流、提交規範、程式碼邊界與驗證門禁
+- [從原始碼建置](docs/zh-TW/developer-guide/building.md) — 環境、`build.cmd`、驗證與發布打包
+- [架構概覽](docs/zh-TW/developer-guide/architecture.md) — 執行緒域、ServiceGraph、所有權與 ABI 邊界
+- [外掛開發](docs/zh-TW/developer-guide/plugin-development.md) — SDK、Manifest、capability、生命週期與熱重載
+- [發布第三方外掛](docs/zh-TW/developer-guide/plugin-distribution.md) — 打包 ZIP、設定線上外掛來源 JSON、發布與驗證
+- [貢獻指南](docs/zh-TW/developer-guide/contributing.md) — 工作流、提交規範、程式碼邊界與驗證門禁
 
 新建獨立外掛倉庫可從倉庫 [`examples/`](examples/README.md) 中的三個獨立 SDK 範例開始。
 
