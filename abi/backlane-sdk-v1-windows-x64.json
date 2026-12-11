@@ -1,0 +1,1418 @@
+{
+  "schema_version": 1,
+  "target": {
+    "os": "windows",
+    "architecture": "x86_64",
+    "calling_convention": "cdecl",
+    "pointer_size": 8,
+    "size_t_size": 8
+  },
+  "constants": {
+    "BACKLANE_SDK_VERSION_MAJOR": 1,
+    "BACKLANE_SDK_VERSION_MINOR": 0,
+    "BACKLANE_SDK_VERSION_PATCH": 0,
+    "BACKLANE_SDK_VERSION_STRING": "1.0.0",
+    "BACKLANE_PLUGIN_API_V1_MAJOR": 1,
+    "BACKLANE_PLUGIN_API_V1_MINOR": 0,
+    "BACKLANE_PLUGIN_V1_ENTRY_NAME": "BacklanePluginEntryV1",
+    "BACKLANE_CORE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_PLUGIN_STATE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_CONFIG_SERVICE_V1_VERSION": 1,
+    "BACKLANE_STORAGE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_JSON_SERVICE_V1_VERSION": 1,
+    "BACKLANE_RUNTIME_INFO_SERVICE_V1_VERSION": 1,
+    "BACKLANE_DIAGNOSTICS_SERVICE_V1_VERSION": 1,
+    "BACKLANE_SCHEDULER_SERVICE_V1_VERSION": 1,
+    "BACKLANE_GAME_LIFECYCLE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_IPC_SERVICE_V1_VERSION": 1,
+    "BACKLANE_WEBSOCKET_SERVICE_V1_VERSION": 1,
+    "BACKLANE_WEB_SERVICE_V1_VERSION": 1,
+    "BACKLANE_WEB_MAX_REQUEST_BYTES_V1": 65536,
+    "BACKLANE_WEB_MAX_RESPONSE_BYTES_V1": 1048576,
+    "BACKLANE_IPC_SCHEMA_HASH_V1_SIZE": 32,
+    "BACKLANE_COMMANDS_SERVICE_V1_VERSION": 1,
+    "BACKLANE_NOTIFICATIONS_SERVICE_V1_VERSION": 1,
+    "BACKLANE_SIGNATURE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_SIGNATURE_SERVICE_V2_VERSION": 2,
+    "BACKLANE_SIGNATURE_SERVICE_V3_VERSION": 3,
+    "BACKLANE_SIGNATURE_BATCH_MAX_PATTERNS_V3": 128,
+    "BACKLANE_SIGNATURE_LAYOUT_MAX_FIELDS_V2": 32,
+    "BACKLANE_SIGNATURE_LAYOUT_MAX_WITNESSES_V2": 32,
+    "BACKLANE_HOOK_SERVICE_V1_VERSION": 1,
+    "BACKLANE_PATCH_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UI_SERVICE_V1_VERSION": 1,
+    "BACKLANE_WINDOW_SERVICE_V1_VERSION": 1,
+    "BACKLANE_FONT_SERVICE_V1_VERSION": 1,
+    "BACKLANE_TEXTURE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_GPU_TEXTURE_SERVICE_V1_VERSION": 1,
+    "BACKLANE_INPUT_SERVICE_V1_VERSION": 1,
+    "BACKLANE_LOCALIZATION_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_BUILD_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_AHUD_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_FRAMEWORK_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_NAMES_SERVICE_V1_VERSION": 2,
+    "BACKLANE_UE5_ASSETS_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_OBJECTS_SERVICE_V1_VERSION": 1,
+    "BACKLANE_UE5_WORLD_SERVICE_V1_VERSION": 1
+  },
+  "enums": {
+    "BacklaneWebContentTypeV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_WEB_CONTENT_TYPE_V1_JSON": 0,
+        "BACKLANE_WEB_CONTENT_TYPE_V1_TEXT": 1
+      }
+    },
+    "BacklaneStatusCodeV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_STATUS_V1_OK": 0,
+        "BACKLANE_STATUS_V1_INVALID_ARGUMENT": 1,
+        "BACKLANE_STATUS_V1_UNAVAILABLE": 2,
+        "BACKLANE_STATUS_V1_NOT_FOUND": 3,
+        "BACKLANE_STATUS_V1_BUFFER_TOO_SMALL": 4,
+        "BACKLANE_STATUS_V1_FAILED": 5,
+        "BACKLANE_STATUS_V1_TIMEOUT": 6,
+        "BACKLANE_STATUS_V1_PERMISSION_DENIED": 7,
+        "BACKLANE_STATUS_V1_CONFLICT": 8,
+        "BACKLANE_STATUS_V1_CANCELLED": 9
+      }
+    },
+    "BacklaneFeatureStateV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_FEATURE_V1_UNAVAILABLE": 0,
+        "BACKLANE_FEATURE_V1_AVAILABLE": 1
+      }
+    },
+    "BacklaneJsonKindV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_JSON_V1_NULL": 0,
+        "BACKLANE_JSON_V1_BOOLEAN": 1,
+        "BACKLANE_JSON_V1_NUMBER": 2,
+        "BACKLANE_JSON_V1_STRING": 3,
+        "BACKLANE_JSON_V1_ARRAY": 4,
+        "BACKLANE_JSON_V1_OBJECT": 5
+      }
+    },
+    "BacklaneUe5AhudFrameFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UE5_AHUD_FRAME_V1_NONE": 0
+      }
+    },
+    "BacklaneEspBoxFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_ESP_BOX_V1_NONE": 0,
+        "BACKLANE_ESP_BOX_V1_OUTLINE": 1
+      }
+    },
+    "BacklaneNotificationSeverityV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_NOTIFICATION_V1_INFO": 0,
+        "BACKLANE_NOTIFICATION_V1_WARNING": 1,
+        "BACKLANE_NOTIFICATION_V1_ERROR": 2
+      }
+    },
+    "BacklaneSignatureMemberAccessV2": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_SIGNATURE_MEMBER_READ_V2": 1,
+        "BACKLANE_SIGNATURE_MEMBER_WRITE_V2": 2,
+        "BACKLANE_SIGNATURE_MEMBER_ADDRESS_V2": 4
+      }
+    },
+    "BacklaneHookKindV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_HOOK_V1_FUNCTION": 1,
+        "BACKLANE_HOOK_V1_IAT": 2,
+        "BACKLANE_HOOK_V1_EXPORT": 3,
+        "BACKLANE_HOOK_V1_VTABLE": 4
+      }
+    },
+    "BacklaneUiFrameStateV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_FRAME_V1_NONE": 0,
+        "BACKLANE_UI_FRAME_V1_ITEM_HOVERED": 1,
+        "BACKLANE_UI_FRAME_V1_WINDOW_FOCUSED": 2,
+        "BACKLANE_UI_FRAME_V1_ITEM_ACTIVE": 4,
+        "BACKLANE_UI_FRAME_V1_WANT_CAPTURE_MOUSE": 8,
+        "BACKLANE_UI_FRAME_V1_WANT_CAPTURE_KEYBOARD": 16,
+        "BACKLANE_UI_FRAME_V1_WANT_TEXT_INPUT": 32
+      }
+    },
+    "BacklaneUiTextInputFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_TEXT_INPUT_V1_NONE": 0,
+        "BACKLANE_UI_TEXT_INPUT_V1_DIGITS": 1,
+        "BACKLANE_UI_TEXT_INPUT_V1_PASSWORD": 2
+      }
+    },
+    "BacklaneUiTableFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_TABLE_V1_NONE": 0,
+        "BACKLANE_UI_TABLE_V1_SIZING_FIXED_FIT": 1,
+        "BACKLANE_UI_TABLE_V1_SIZING_STRETCH_PROP": 2
+      }
+    },
+    "BacklaneUiChildFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_CHILD_V1_NONE": 0,
+        "BACKLANE_UI_CHILD_V1_AUTO_RESIZE_Y": 32
+      }
+    },
+    "BacklaneUiTabBarFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_TAB_BAR_V1_NONE": 0,
+        "BACKLANE_UI_TAB_BAR_V1_REORDERABLE": 1,
+        "BACKLANE_UI_TAB_BAR_V1_AUTO_SELECT_NEW_TABS": 2,
+        "BACKLANE_UI_TAB_BAR_V1_NO_TAB_LIST_SCROLLING_BUTTONS": 4,
+        "BACKLANE_UI_TAB_BAR_V1_NO_TOOLTIP": 8,
+        "BACKLANE_UI_TAB_BAR_V1_FITTING_POLICY_RESIZE_DOWN": 16,
+        "BACKLANE_UI_TAB_BAR_V1_FITTING_POLICY_SCROLL": 32
+      }
+    },
+    "BacklaneUiTabItemFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_TAB_ITEM_V1_NONE": 0,
+        "BACKLANE_UI_TAB_ITEM_V1_UNSAVED_DOCUMENT": 1,
+        "BACKLANE_UI_TAB_ITEM_V1_SET_SELECTED": 2,
+        "BACKLANE_UI_TAB_ITEM_V1_NO_CLOSE_WITH_MIDDLE_MOUSE_BUTTON": 4,
+        "BACKLANE_UI_TAB_ITEM_V1_NO_PUSH_ID": 8,
+        "BACKLANE_UI_TAB_ITEM_V1_NO_TOOLTIP": 16
+      }
+    },
+    "BacklaneUiGlassVariantV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_GLASS_V1_REGULAR": 0,
+        "BACKLANE_UI_GLASS_V1_CLEAR": 1,
+        "BACKLANE_UI_GLASS_V1_MATERIAL": 2,
+        "BACKLANE_UI_GLASS_V1_THUMB": 3
+      }
+    },
+    "BacklaneUiGlassFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_UI_GLASS_V1_NONE": 0,
+        "BACKLANE_UI_GLASS_V1_NO_SHADOW": 1,
+        "BACKLANE_UI_GLASS_V1_NO_RIM": 2
+      }
+    },
+    "BacklaneWindowFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_WINDOW_V1_NONE": 0,
+        "BACKLANE_WINDOW_V1_NO_SAVED_SETTINGS": 1,
+        "BACKLANE_WINDOW_V1_NO_COLLAPSE": 2
+      }
+    },
+    "BacklaneGlyphRangeV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_GLYPH_RANGE_V1_DEFAULT": 0,
+        "BACKLANE_GLYPH_RANGE_V1_LATIN": 1,
+        "BACKLANE_GLYPH_RANGE_V1_CYRILLIC": 2,
+        "BACKLANE_GLYPH_RANGE_V1_JAPANESE": 3,
+        "BACKLANE_GLYPH_RANGE_V1_CHINESE_FULL": 4,
+        "BACKLANE_GLYPH_RANGE_V1_PRIVATE_USE": 5
+      }
+    },
+    "BacklaneFontStateFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_FONT_STATE_V1_NONE": 0,
+        "BACKLANE_FONT_STATE_V1_QUEUED": 1,
+        "BACKLANE_FONT_STATE_V1_READY": 2,
+        "BACKLANE_FONT_STATE_V1_FAILED": 4,
+        "BACKLANE_FONT_STATE_V1_STALE_DEVICE": 8
+      }
+    },
+    "BacklaneTextureFormatV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_TEXTURE_FORMAT_V1_AUTO": 0,
+        "BACKLANE_TEXTURE_FORMAT_V1_RGBA8": 1
+      }
+    },
+    "BacklaneGpuTextureFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_GPU_TEXTURE_V1_NONE": 0,
+        "BACKLANE_GPU_TEXTURE_V1_FORCE_OPAQUE": 1
+      }
+    },
+    "BacklaneTextureStateFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_TEXTURE_STATE_V1_NONE": 0,
+        "BACKLANE_TEXTURE_STATE_V1_QUEUED": 1,
+        "BACKLANE_TEXTURE_STATE_V1_READY": 2,
+        "BACKLANE_TEXTURE_STATE_V1_FAILED": 4,
+        "BACKLANE_TEXTURE_STATE_V1_STALE_DEVICE": 8
+      }
+    },
+    "BacklaneInputModifiersV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_INPUT_MODIFIER_V1_NONE": 0,
+        "BACKLANE_INPUT_MODIFIER_V1_SHIFT": 1,
+        "BACKLANE_INPUT_MODIFIER_V1_CONTROL": 2,
+        "BACKLANE_INPUT_MODIFIER_V1_ALT": 4,
+        "BACKLANE_INPUT_MODIFIER_V1_SUPER": 8
+      }
+    },
+    "BacklaneInputCaptureFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_INPUT_CAPTURE_V1_NONE": 0,
+        "BACKLANE_INPUT_CAPTURE_V1_MOUSE": 1,
+        "BACKLANE_INPUT_CAPTURE_V1_KEYBOARD": 2,
+        "BACKLANE_INPUT_CAPTURE_V1_TEXT": 4
+      }
+    },
+    "BacklaneHotkeyFlagsV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_HOTKEY_V1_NONE": 0,
+        "BACKLANE_HOTKEY_V1_ALLOW_EXTRA_MODIFIERS": 1,
+        "BACKLANE_HOTKEY_V1_ALLOW_WHILE_UI_CAPTURED": 2,
+        "BACKLANE_HOTKEY_V1_ONLY_WHILE_UI_CAPTURED": 4
+      }
+    },
+    "BacklaneCoreLogLevelV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_CORE_LOG_LEVEL_V1_TRACE": 0,
+        "BACKLANE_CORE_LOG_LEVEL_V1_INFO": 1,
+        "BACKLANE_CORE_LOG_LEVEL_V1_WARNING": 2,
+        "BACKLANE_CORE_LOG_LEVEL_V1_ERROR": 3
+      }
+    },
+    "BacklaneIpcModeV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_IPC_MODE_V1_SYNC_REQUEST": 1,
+        "BACKLANE_IPC_MODE_V1_ASYNC_REQUEST": 2,
+        "BACKLANE_IPC_MODE_V1_EVENT": 4
+      }
+    },
+    "BacklaneIpcAffinityV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_IPC_AFFINITY_V1_CALLER": 0,
+        "BACKLANE_IPC_AFFINITY_V1_WORKER": 1,
+        "BACKLANE_IPC_AFFINITY_V1_LIFECYCLE": 2,
+        "BACKLANE_IPC_AFFINITY_V1_GAME": 3,
+        "BACKLANE_IPC_AFFINITY_V1_RENDER": 4
+      }
+    },
+    "BacklaneIpcReentrancyV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_IPC_REENTRANCY_V1_REJECT": 0,
+        "BACKLANE_IPC_REENTRANCY_V1_ALLOW": 1
+      }
+    },
+    "BacklaneIpcErrorV1": {
+      "size": 4,
+      "alignment": 4,
+      "values": {
+        "BACKLANE_IPC_ERROR_V1_NONE": 0,
+        "BACKLANE_IPC_ERROR_V1_PROVIDER_MISSING": 1,
+        "BACKLANE_IPC_ERROR_V1_VERSION_MISMATCH": 2,
+        "BACKLANE_IPC_ERROR_V1_SCHEMA_MISMATCH": 3,
+        "BACKLANE_IPC_ERROR_V1_MODE_UNAVAILABLE": 4,
+        "BACKLANE_IPC_ERROR_V1_TIMEOUT": 5,
+        "BACKLANE_IPC_ERROR_V1_REENTRANT_CYCLE": 6,
+        "BACKLANE_IPC_ERROR_V1_QUEUE_FULL": 7,
+        "BACKLANE_IPC_ERROR_V1_STALE_GENERATION": 8,
+        "BACKLANE_IPC_ERROR_V1_DEPENDENCY_REQUIRED": 9
+      }
+    }
+  },
+  "structs": {
+    "BacklaneStringViewV1": {
+      "size": 16,
+      "alignment": 8,
+      "offsets": {
+        "data": 0,
+        "size": 8
+      }
+    },
+    "BacklaneByteSpanV1": {
+      "size": 16,
+      "alignment": 8,
+      "offsets": {
+        "data": 0,
+        "size": 8
+      }
+    },
+    "BacklaneMutableByteSpanV1": {
+      "size": 16,
+      "alignment": 8,
+      "offsets": {
+        "data": 0,
+        "size": 8
+      }
+    },
+    "BacklaneStatusV1": {
+      "size": 24,
+      "alignment": 8,
+      "offsets": {
+        "code": 0,
+        "reserved": 4,
+        "message": 8
+      }
+    },
+    "BacklaneAllocatorV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "user": 8,
+        "allocate": 16,
+        "reallocate": 24,
+        "release": 32
+      }
+    },
+    "BacklaneGenerationHandleV1": {
+      "size": 16,
+      "alignment": 8,
+      "offsets": {
+        "id": 0,
+        "generation": 8
+      }
+    },
+    "BacklaneHostApiV1": {
+      "size": 64,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "api_major": 4,
+        "api_minor": 6,
+        "host_context": 8,
+        "allocator": 16,
+        "query_service": 56
+      }
+    },
+    "BacklanePluginDescriptorV1": {
+      "size": 128,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "api_major": 4,
+        "api_minor": 6,
+        "id": 8,
+        "name": 24,
+        "author": 40,
+        "version": 56,
+        "on_load": 72,
+        "on_start": 80,
+        "on_stop": 88,
+        "on_unload": 96,
+        "on_update": 104,
+        "on_draw": 112,
+        "on_overlay": 120
+      }
+    },
+    "BacklaneCoreServiceV1": {
+      "size": 48,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "log": 16,
+        "read_memory": 24,
+        "write_memory": 32,
+        "plugin_directory": 40
+      }
+    },
+    "BacklanePluginStateServiceV1": {
+      "size": 24,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "directory": 16
+      }
+    },
+    "BacklaneRuntimeInfoV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "runtime_version_major": 4,
+        "runtime_version_minor": 8,
+        "runtime_version_patch": 12,
+        "process_id": 16,
+        "thread_id": 20,
+        "uptime_milliseconds": 24,
+        "plugin_generation": 32
+      }
+    },
+    "BacklaneConfigServiceV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_schema": 16,
+        "unregister_schema": 24,
+        "read": 32,
+        "write_atomic": 40,
+        "migrate": 48
+      }
+    },
+    "BacklaneStorageServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "read": 16,
+        "write_atomic": 24,
+        "remove": 32
+      }
+    },
+    "BacklaneJsonServiceV1": {
+      "size": 112,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "parse": 16,
+        "release": 24,
+        "kind": 32,
+        "boolean_value": 40,
+        "number_value": 48,
+        "string_value": 56,
+        "array_size": 64,
+        "array_item": 72,
+        "object_size": 80,
+        "object_key_at": 88,
+        "object_find": 96,
+        "serialize": 104
+      }
+    },
+    "BacklaneProfileServiceV1": {
+      "size": 24,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "load": 16
+      }
+    },
+    "BacklaneRuntimeInfoServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "snapshot": 16,
+        "runtime_version_utf8": 24
+      }
+    },
+    "BacklaneDiagnosticsServiceV1": {
+      "size": 48,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_self_test": 16,
+        "unregister_self_test": 24,
+        "run_self_test": 32,
+        "snapshot_json": 40
+      }
+    },
+    "BacklaneGameLifecycleServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_stop_cleanup": 16,
+        "unregister_stop_cleanup": 24
+      }
+    },
+    "BacklaneSchedulerServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "schedule": 16,
+        "cancel": 24
+      }
+    },
+    "BacklaneWebSocketServerInfoV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "port": 4,
+        "reserved": 6,
+        "connected_clients": 8,
+        "published_messages": 16,
+        "dropped_messages": 24
+      }
+    },
+    "BacklaneWebSocketServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "publish_text": 16,
+        "server_info": 24,
+        "set_port": 32
+      }
+    },
+    "BacklaneWebRequestV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "method": 8,
+        "path": 24,
+        "body": 40
+      }
+    },
+    "BacklaneWebResponseV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "http_status": 4,
+        "content_type": 8,
+        "reserved": 12,
+        "body": 16,
+        "body_size": 32
+      }
+    },
+    "BacklaneWebServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_application": 16,
+        "unregister_application": 24,
+        "application_url": 32
+      }
+    },
+    "BacklaneIpcSchemaHashV1": {
+      "size": 32,
+      "alignment": 1,
+      "offsets": {
+        "bytes": 0
+      }
+    },
+    "BacklaneIpcEndpointDescriptorV1": {
+      "size": 160,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "endpoint_id": 8,
+        "major_version": 24,
+        "minor_version": 28,
+        "request_schema": 32,
+        "response_schema": 64,
+        "event_schema": 96,
+        "modes": 128,
+        "affinity": 132,
+        "timeout_milliseconds": 136,
+        "reentrancy": 140,
+        "maximum_request_bytes": 144,
+        "maximum_response_bytes": 148,
+        "maximum_event_bytes": 152,
+        "maximum_queue_depth": 156
+      }
+    },
+    "BacklaneIpcEndpointSelectorV1": {
+      "size": 128,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "endpoint_id": 8,
+        "major_version": 24,
+        "minimum_minor_version": 28,
+        "request_schema": 32,
+        "response_schema": 64,
+        "event_schema": 96
+      }
+    },
+    "BacklaneIpcRequestContextV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "request_id": 8,
+        "caller_plugin_id": 16
+      }
+    },
+    "BacklaneIpcServiceV1": {
+      "size": 80,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_endpoint": 16,
+        "unregister_endpoint": 24,
+        "invoke": 32,
+        "invoke_async": 40,
+        "cancel": 48,
+        "subscribe": 56,
+        "unsubscribe": 64,
+        "publish": 72
+      }
+    },
+    "BacklaneCommandsServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_command": 16,
+        "unregister_command": 24,
+        "invoke": 32
+      }
+    },
+    "BacklaneNotificationsServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "post": 16,
+        "dismiss": 24
+      }
+    },
+    "BacklaneHookRequestV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "kind": 4,
+        "target": 8,
+        "detour": 16,
+        "label": 24
+      }
+    },
+    "BacklaneSignatureServiceV1": {
+      "size": 24,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "resolve": 16
+      }
+    },
+    "BacklaneSignatureFieldV2": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "id": 8,
+        "seed_offset": 24,
+        "alignment": 28
+      }
+    },
+    "BacklaneSignatureMemberV2": {
+      "size": 20,
+      "alignment": 4,
+      "offsets": {
+        "struct_size": 0,
+        "field_index": 4,
+        "addend": 8,
+        "width": 12,
+        "access": 16
+      }
+    },
+    "BacklaneSignatureWitnessV2": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "id": 8,
+        "pattern": 24,
+        "members": 40,
+        "member_count": 48
+      }
+    },
+    "BacklaneSignatureLayoutRequestV2": {
+      "size": 72,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "module_name": 8,
+        "section_name": 24,
+        "fields": 40,
+        "field_count": 48,
+        "witnesses": 56,
+        "witness_count": 64
+      }
+    },
+    "BacklaneSignatureServiceV2": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "resolve": 16,
+        "resolve_layout": 24
+      }
+    },
+    "BacklaneSignatureServiceV3": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "resolve": 16,
+        "resolve_layout": 24,
+        "resolve_batch": 32
+      }
+    },
+    "BacklaneHookServiceV1": {
+      "size": 48,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "create": 16,
+        "release": 24,
+        "begin_callback": 32,
+        "end_callback": 40
+      }
+    },
+    "BacklanePatchServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "apply": 16,
+        "release": 24
+      }
+    },
+    "BacklaneEspCameraV1": {
+      "size": 64,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "position": 8,
+        "rotation": 32,
+        "horizontal_fov_degrees": 56,
+        "reserved": 60
+      }
+    },
+    "BacklaneEspEntityBoundsV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "center": 8,
+        "extent": 32
+      }
+    },
+    "BacklaneEspBoxStyleV1": {
+      "size": 24,
+      "alignment": 4,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "color_rgba": 8,
+        "outline_color_rgba": 12,
+        "thickness": 16,
+        "outline_thickness": 20
+      }
+    },
+    "BacklaneUiGlassStyleV1": {
+      "size": 32,
+      "alignment": 4,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "variant": 8,
+        "tint_rgba": 12,
+        "rounding": 16,
+        "scale": 20,
+        "opacity": 24,
+        "refraction_scale": 28
+      }
+    },
+    "BacklaneUiLayoutMetricsV1": {
+      "size": 52,
+      "alignment": 4,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "available_width": 8,
+        "available_height": 12,
+        "cursor_x": 16,
+        "font_size": 20,
+        "frame_height": 24,
+        "item_spacing_x": 28,
+        "item_spacing_y": 32,
+        "frame_padding_x": 36,
+        "cell_padding_x": 40,
+        "cell_padding_y": 44,
+        "tab_bar_trailing_height": 48
+      }
+    },
+    "BacklaneUiServiceV1": {
+      "size": 480,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "set_next_window_size": 16,
+        "begin_window": 24,
+        "end_window": 32,
+        "text": 40,
+        "button": 48,
+        "draw_entity_bbox": 56,
+        "checkbox": 64,
+        "slider_float": 72,
+        "color_edit4": 80,
+        "draw_entity_box3d": 88,
+        "draw_entity_label": 96,
+        "separator": 104,
+        "begin_child": 112,
+        "end_child": 120,
+        "begin_table": 128,
+        "table_next_row": 136,
+        "table_next_column": 144,
+        "end_table": 152,
+        "begin_menu": 160,
+        "end_menu": 168,
+        "open_popup": 176,
+        "begin_popup_modal": 184,
+        "end_popup": 192,
+        "close_current_popup": 200,
+        "filter_match": 208,
+        "frame_state": 216,
+        "set_next_window_size_constraints": 224,
+        "get_window_size": 232,
+        "input_uint32": 240,
+        "input_double": 248,
+        "developer_mode_enabled": 256,
+        "input_text": 264,
+        "button_enabled": 272,
+        "same_line": 280,
+        "set_cursor_pos_x": 288,
+        "text_link": 296,
+        "begin_tab_bar": 304,
+        "begin_tab_item": 312,
+        "end_tab_item": 320,
+        "end_tab_bar": 328,
+        "text_wrapped": 336,
+        "begin_child_auto_fit_y": 344,
+        "slider_float_enabled": 352,
+        "set_next_item_width": 360,
+        "overlay_viewport_size": 368,
+        "overlay_glass": 376,
+        "overlay_rect_filled": 384,
+        "overlay_line": 392,
+        "overlay_circle": 400,
+        "overlay_ring_sector": 408,
+        "overlay_measure_text": 416,
+        "overlay_text": 424,
+        "overlay_glass_ring_sector": 432,
+        "draw_screen_primitives": 440,
+        "checkbox_square": 448,
+        "button_selected": 456,
+        "get_layout_metrics": 464,
+        "draw_screen_text": 472
+      }
+    },
+    "BacklaneWindowSpecV1": {
+      "size": 72,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "id": 8,
+        "title": 24,
+        "initial_width": 40,
+        "initial_height": 44,
+        "minimum_width": 48,
+        "minimum_height": 52,
+        "maximum_width": 56,
+        "maximum_height": 60,
+        "default_open": 64,
+        "reserved": 68
+      }
+    },
+    "BacklaneWindowStateV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "width": 8,
+        "height": 12,
+        "ui_generation": 16,
+        "open": 24,
+        "reserved": 28
+      }
+    },
+    "BacklaneFontRequestV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "relative_path": 8,
+        "size_pixels": 24,
+        "glyph_range": 28,
+        "reserved": 32
+      }
+    },
+    "BacklaneFontStateV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "effective_size_pixels": 8,
+        "scale": 12,
+        "device_generation": 16,
+        "ready": 24,
+        "reserved": 28
+      }
+    },
+    "BacklaneTextureRequestV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "relative_path": 8,
+        "encoded_bytes": 24,
+        "format": 40,
+        "width": 44,
+        "height": 48,
+        "reserved": 52
+      }
+    },
+    "BacklaneTextureStateV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "width": 8,
+        "height": 12,
+        "device_generation": 16,
+        "byte_size": 24
+      }
+    },
+    "BacklaneInputSnapshotV1": {
+      "size": 80,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "modifiers": 4,
+        "sequence": 8,
+        "timestamp_milliseconds": 16,
+        "mouse_x": 24,
+        "mouse_y": 28,
+        "mouse_wheel": 32,
+        "capture_flags": 36,
+        "keys": 40,
+        "mouse_buttons": 72,
+        "reserved": 73
+      }
+    },
+    "BacklaneHotkeySpecV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "modifiers": 4,
+        "virtual_key": 8,
+        "flags": 12,
+        "id": 16
+      }
+    },
+    "BacklaneWindowServiceV1": {
+      "size": 72,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "register_window": 16,
+        "release_window": 24,
+        "set_open": 32,
+        "toggle": 40,
+        "state": 48,
+        "begin": 56,
+        "end": 64
+      }
+    },
+    "BacklaneFontServiceV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "request": 16,
+        "release": 24,
+        "state": 32,
+        "push": 40,
+        "pop": 48
+      }
+    },
+    "BacklaneTextureServiceV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "request": 16,
+        "release": 24,
+        "state": 32,
+        "draw": 40,
+        "draw_overlay": 48
+      }
+    },
+    "BacklaneGpuTextureServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "request_shared_d3d12": 16,
+        "read_rgba8": 24
+      }
+    },
+    "BacklaneInputServiceV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "snapshot": 16,
+        "was_pressed": 24,
+        "register_hotkey": 32,
+        "release_hotkey": 40,
+        "capture_state": 48
+      }
+    },
+    "BacklaneLocalizationServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "locale": 16,
+        "translate": 24
+      }
+    },
+    "BacklaneUe5BuildServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "build_id": 16,
+        "profile_hash": 24,
+        "feature_state": 32
+      }
+    },
+    "BacklaneUe5AhudFrameV1": {
+      "size": 64,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "user": 8,
+        "viewport_width": 16,
+        "viewport_height": 20,
+        "project": 24,
+        "measure_text": 32,
+        "draw_text": 40,
+        "draw_line": 48,
+        "draw_rect": 56
+      }
+    },
+    "BacklaneUe5AhudServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "subscribe": 16,
+        "unsubscribe": 24
+      }
+    },
+    "BacklaneUe5ProcessEventServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "subscribe": 16,
+        "unsubscribe": 24,
+        "invoke": 32
+      }
+    },
+    "BacklaneUe5FrameworkServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "game_thread_id": 16,
+        "tick_sequence": 24,
+        "is_game_thread": 32
+      }
+    },
+    "BacklaneUe5NamesServiceV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "resolve_utf8": 16,
+        "resolve_ftext_utf8": 24
+      }
+    },
+    "BacklaneModEntryV1": {
+      "size": 112,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "enabled": 4,
+        "disabled_files": 8,
+        "index_complete": 12,
+        "key": 16,
+        "name": 32,
+        "vehicles": 48,
+        "analysis_error": 64,
+        "resource_groups": 80,
+        "parent_folder": 96
+      }
+    },
+    "BacklaneModsServiceV1": {
+      "size": 80,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "compatibility_mode": 16,
+        "enumerate": 24,
+        "set_enabled": 32,
+        "assets": 40,
+        "synchronize": 48,
+        "prepare_world_reload": 56,
+        "commit_world_reload": 64,
+        "finish_world_reload": 72
+      }
+    },
+    "BacklaneUe5AssetsServiceV1": {
+      "size": 48,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "prepare_class": 16,
+        "enumerate_derived": 24,
+        "prepare_string_table": 32,
+        "enumerate_string_table": 40
+      }
+    },
+    "BacklaneUe5ObjectSnapshotV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "handle": 8,
+        "name_id": 24,
+        "flags": 28
+      }
+    },
+    "BacklaneUe5ObjectsServiceV1": {
+      "size": 56,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "generation": 16,
+        "count": 24,
+        "snapshot_at": 32,
+        "snapshot_by_handle": 40,
+        "find_exact": 48
+      }
+    },
+    "BacklaneUe5WorldSnapshotV1": {
+      "size": 40,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "reserved": 4,
+        "handle": 8,
+        "change_sequence": 24,
+        "name_id": 32,
+        "flags": 36
+      }
+    },
+    "BacklaneUe5WorldServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "current": 16,
+        "snapshot": 24
+      }
+    },
+    "BacklaneUe5StreamingSourceOverrideV1": {
+      "size": 64,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "flags": 4,
+        "position": 8,
+        "rotation": 32,
+        "duration_milliseconds": 56,
+        "reserved": 60
+      }
+    },
+    "BacklaneUe5StreamingSourceServiceV1": {
+      "size": 32,
+      "alignment": 8,
+      "offsets": {
+        "struct_size": 0,
+        "service_version": 4,
+        "user": 8,
+        "set_override": 16,
+        "clear_override": 24
+      }
+    }
+  },
+  "services": [
+    { "id": "backlane.core", "version": 1, "table": "BacklaneCoreServiceV1" },
+    { "id": "backlane.plugin-state", "version": 1, "table": "BacklanePluginStateServiceV1" },
+    { "id": "backlane.config", "version": 1, "table": "BacklaneConfigServiceV1" },
+    { "id": "backlane.storage", "version": 1, "table": "BacklaneStorageServiceV1" },
+    { "id": "backlane.json", "version": 1, "table": "BacklaneJsonServiceV1" },
+    { "id": "backlane.profile", "version": 1, "table": "BacklaneProfileServiceV1" },
+    { "id": "backlane.runtime-info", "version": 1, "table": "BacklaneRuntimeInfoServiceV1" },
+    { "id": "backlane.diagnostics", "version": 1, "table": "BacklaneDiagnosticsServiceV1" },
+    { "id": "backlane.game-lifecycle", "version": 1, "table": "BacklaneGameLifecycleServiceV1" },
+    { "id": "backlane.scheduler", "version": 1, "table": "BacklaneSchedulerServiceV1" },
+    { "id": "backlane.ipc", "version": 1, "table": "BacklaneIpcServiceV1" },
+    { "id": "backlane.websocket", "version": 1, "table": "BacklaneWebSocketServiceV1" },
+    { "id": "backlane.web", "version": 1, "table": "BacklaneWebServiceV1" },
+    { "id": "backlane.commands", "version": 1, "table": "BacklaneCommandsServiceV1" },
+    { "id": "backlane.notifications", "version": 1, "table": "BacklaneNotificationsServiceV1" },
+    { "id": "backlane.interop.signature", "version": 1, "table": "BacklaneSignatureServiceV1" },
+    { "id": "backlane.interop.signature", "version": 2, "table": "BacklaneSignatureServiceV2" },
+    { "id": "backlane.interop.signature", "version": 3, "table": "BacklaneSignatureServiceV3" },
+    { "id": "backlane.interop.hook", "version": 1, "table": "BacklaneHookServiceV1" },
+    { "id": "backlane.interop.patch", "version": 1, "table": "BacklanePatchServiceV1" },
+    { "id": "backlane.ui", "version": 1, "table": "BacklaneUiServiceV1" },
+    { "id": "backlane.window", "version": 1, "table": "BacklaneWindowServiceV1" },
+    { "id": "backlane.font", "version": 1, "table": "BacklaneFontServiceV1" },
+    { "id": "backlane.texture", "version": 1, "table": "BacklaneTextureServiceV1" },
+    { "id": "backlane.texture.gpu", "version": 1, "table": "BacklaneGpuTextureServiceV1" },
+    { "id": "backlane.input", "version": 1, "table": "BacklaneInputServiceV1" },
+    { "id": "backlane.localization", "version": 1, "table": "BacklaneLocalizationServiceV1" },
+    { "id": "backlane.ue5.build", "version": 1, "table": "BacklaneUe5BuildServiceV1" },
+    { "id": "backlane.ue5.ahud", "version": 1, "table": "BacklaneUe5AhudServiceV1" },
+    { "id": "backlane.ue5.framework", "version": 1, "table": "BacklaneUe5FrameworkServiceV1" },
+    { "id": "backlane.ue5.process-event", "version": 1, "table": "BacklaneUe5ProcessEventServiceV1" },
+    { "id": "backlane.mods", "version": 1, "table": "BacklaneModsServiceV1" },
+    { "id": "backlane.ue5.assets", "version": 1, "table": "BacklaneUe5AssetsServiceV1" },
+    { "id": "backlane.ue5.names", "version": 2, "table": "BacklaneUe5NamesServiceV1" },
+    { "id": "backlane.ue5.objects", "version": 1, "table": "BacklaneUe5ObjectsServiceV1" },
+    { "id": "backlane.ue5.world", "version": 1, "table": "BacklaneUe5WorldServiceV1" },
+    { "id": "backlane.ue5.streaming-source", "version": 1, "table": "BacklaneUe5StreamingSourceServiceV1" }
+  ]
+}

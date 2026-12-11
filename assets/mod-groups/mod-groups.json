@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "groups": {},
+  "skins": {
+    "female": {
+      "zh-CN": "女",
+      "en-US": "Female"
+    },
+    "male": {
+      "zh-CN": "男",
+      "en-US": "Male"
+    },
+    "female_swimsuit": {
+      "zh-CN": "泳装",
+      "en-US": "Swimsuit"
+    },
+    "male_swimsuit": {
+      "zh-CN": "泳装",
+      "en-US": "Swimsuit"
+    }
+  }
+}

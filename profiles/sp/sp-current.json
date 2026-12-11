@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "game": "sp",
+  "symbols": {
+    "ue5.GObjects": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "40 53 48 83 EC 20 48 8B 1A BA 00 00 00 40 48 8B CB E8 ?? ?? ?? ?? 8B 43 0C 3B 05 ?? ?? ?? ?? 7D ?? 8B C8 0F B7 C0 48 C1 E9 10 48 8D 14 40 48 8B 05 ?? ?? ?? ?? 48 8B 0C C8 4C 8D 04 D1 EB ?? 45 33 C0 41 8B 40 08 0F BA E0 15 72 ?? 0F 1F 40 00 8B C8 0F BA E9 15 F0 41 0F B1 48 08 74 ?? 41 8B 40 08 0F BA E0 15 73 ?? B0 01 48 83 C4 20 5B C3",
+      "resolve": {
+        "kind": "rip-rel32",
+        "offset": 49,
+        "instructionSize": 53
+      },
+      "validators": [
+        "address-in-module",
+        "readable",
+        "object-registry-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.objects",
+        "backlane.ue5.functions"
+      ]
+    },
+    "ue5.FNamePool": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 20 80 3D ?? ?? ?? ?? 00 48 8B F2 8B 19 48 8B F9 74 ?? 4C 8D 05 ?? ?? ?? ?? EB ?? 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 4C 8B C0 C6 05 ?? ?? ?? ?? 01 8B CB 0F B7 C3 C1 E9 10 89 4C 24 30 8B D1 89 44 24 34 48 8B 44 24 30 48 C1 E8 20 8D 0C 00 49 03 4C D0 10 48 8B D6 E8 ?? ?? ?? ?? 83 7F 04 00 74 ?? BA 5F 00 00 00 48 8B CE E8 ?? ?? ?? ?? 8B 57 04 48 8B CE FF CA E8 ?? ?? ?? ?? 48 8B 5C 24 38 48 8B 74 24 40 48 83 C4 20 5F C3",
+      "resolve": {
+        "kind": "rip-rel32",
+        "offset": 35,
+        "instructionSize": 39
+      },
+      "validators": [
+        "address-in-module",
+        "readable",
+        "name-pool-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.names",
+        "backlane.ue5.actors",
+        "backlane.ue5.functions"
+      ]
+    },
+    "ue5.GWorld": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 8B 1D ?? ?? ?? ?? 48 85 DB 74 ?? 41 B0 01 33 D2 48 8B CB E8 ?? ?? ?? ?? F3 0F 10 35 ?? ?? ?? ?? 0F 2E B0 08 03 00 00 74 ?? 41 B0 01 33 D2",
+      "resolve": {
+        "kind": "rip-rel32",
+        "offset": 3,
+        "instructionSize": 7
+      },
+      "validators": [
+        "address-in-module",
+        "world-shape-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.world",
+        "backlane.ue5.actors"
+      ]
+    },
+    "ue5.GameTick": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "4C 8B DC 55 53 57 41 54 41 57 49 8D 6B 88 48 81 EC 50 01 00 00 41 0F 29 73 B8 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 10 41 0F 29 7B A8 0F 28 F1 0F 57 FF 44 88 44 24 30 0F 2F F7 45 0F B6 F8 4C 8B E1 73 ?? 48 8D 15 ?? ?? ?? ??",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable",
+        "tick-anchor-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.framework",
+        "backlane.ue5.objects",
+        "backlane.ue5.world",
+        "backlane.ue5.actors",
+        "backlane.ue5.functions"
+      ]
+    },
+    "ue5.ProcessEvent": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC 10 01 00 00 48 8D 6C 24 30 48 89 9D 38 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C5 48 89 85 D0 00 00 00 4D 8B E0 48 8B F2 4C 8B F9 48 85 C9 0F 84 ?? ?? ?? ?? 8B 41 08 C1 E8 1E F6 D0 A8 01 0F 84 ?? ?? ?? ?? 45 33 F6 F7 82 B0 00 00 00 00 04 00 00 74 ?? 48 8B 01 45 33 C0 FF 90 70 02 00 00",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable",
+        "function-prologue-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.ProcessEvent.Arguments": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "4D 8B E0 48 8B F2 4C 8B F9 48 85 C9 0F 84 ?? ?? ?? ?? 8B 41 08 C1 E8 1E F6 D0 A8 01 0F 84 ?? ?? ?? ?? 45 33 F6",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.ProcessEvent.Frame": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "66 C7 45 28 00 01 48 89 75 30 4C 89 7D 38 48 8B 02 48 89 7D 48 66 0F 7F 45 50 4C 89 75 60 4C 89 B5 88 00 00 00 44 89 B5 90 00 00 00 C7 85 94 00 00 00 08 00 00 00 4C 89 B5 98 00 00 00 4C 89 B5 A0 00 00 00 48 89 8D A8 00 00 00 4C 89 B5 B0 00 00 00 66 44 89 B5 C0 00 00 00 48 89 55 10 4C 89 02 48 89 85 B8 00 00 00",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.ProcessEvent.Dispatch": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "0F B7 86 B8 00 00 00 B9 FF FF 00 00 66 3B C1 74 ?? 4D 8D 34 04 4D 8B CE 4C 8D 45 20 49 8B D7 48 8B CE E8 ?? ?? ?? ??",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.UFunction.Invoke": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 20 48 8B 59 20 4D 8B F1 49 8B F8 48 8B F2 48 8B E9 E8 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8D 50 30 48 63 40 38 3B 43 38 7F ?? 4C 8B C0 48 8B 43 30 4A 39 14 C0 75 ?? 48 8B D3 48 8B CE E8 ?? ?? ?? ?? 48 8B F0 48 8B 9F 90 00 00 00 4D 8B C6 48 8B D7 48 89 AF 90 00 00 00 48 8B CE FF 95 D8 00 00 00",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.ProcessEvent.OutParms": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "4C 8D 85 A0 00 00 00 48 85 C9 74 ?? 66 90 48 8B 41 38 84 C0 79 ?? 48 0F BA E0 08 73 ?? 8B 04 24 48 83 EC 30 48 8D 54 24 30 8B 02 48 63 41 44 48 83 C2 0F 48 83 E2 F0 49 03 C4 48 89 42 08 48 89 0A 49 8B 00 48 85 C0 74 ?? 48 89 50 10 4D 8B 00 49 83 C0 10 EB ?? 49 89 10 48 8B 49 18 48 85 C9 75 ?? 48 8B 7D 48 49 8B 00 48 85 C0 74 ?? 4C 89 70 10 48 8B 7D 48",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.process-event"
+      ]
+    },
+    "ue5.FTextData.GetDisplayString": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 8B 51 38 48 83 C1 28 48 85 D2 48 8D 42 08 48 0F 44 C1 C3",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.ftext"
+      ]
+    },
+    "ue5.FTextDataStringTableEntry.GetSharedDisplayString": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 89 5C 24 18 57 48 83 EC 20 48 8B 49 10 33 DB 48 8B FA 48 85 C9 74 ?? 45 33 C0 48 8D 54 24 38 E8 ?? ?? ?? ?? 48 8B 08 48 89 0F 48 89 18 48 8B 5C 24 38 48 85 DB 74 ?? B9 FF FF FF FF F0 0F C1 0B 83 F9 01 75 ?? 48 85 DB 74 ?? EB ??",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.ftext"
+      ]
+    },
+    "ue5.FStringTableReference.GetSharedDisplayString": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 8B C4 53 56 57 48 83 EC 60 48 89 68 10 48 8B FA 4C 89 70 18 48 8D 50 B8 4C 89 78 20 48 8B E9 45 0F B6 F8 E8 ?? ?? ?? ?? 4C 8B 74 24 30 BE FF FF FF FF 4D 85 F6 0F 84 ?? ?? ?? ?? 48 83 7D 40 00 74 ?? 45 84 FF 0F 84 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? 85 C9 74 ?? 83 E9 01 74 ?? 83 F9 01 75 ??",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.ftext"
+      ]
+    },
+    "ue5.StaticFindObject": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B E9 41 0F B6 D9 33 C9 49 8B F8 48 8B F2 E8 ?? ?? ?? ?? 84 C0 75 ?? E8 ?? ?? ?? ?? 84 C0 75 ?? 48 8D 4C 24 20 E8 ?? ?? ?? ?? 44 0F B6 CB 4C 8B C7 48 8B D6 48 8B CD E8 ?? ?? ?? ?? 48 8D 4C 24 20 48 8B D8 E8 ?? ?? ?? ?? 48 8B C3 EB ?? 33 C0 48 8B 5C 24 40 48 8B 6C 24 48 48 8B 74 24 50",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.object-find"
+      ]
+    },
+    "ue5.StaticFindObjectImplementation": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 8B C4 48 89 58 08 48 89 68 18 48 89 70 20 57 41 56 41 57 48 83 EC 60 48 83 FA FF 48 8B FA 48 8B E9 41 0F B6 F1 41 0F 94 C6 48 8D 48 D0 45 33 FF 48 83 FA FF 49 8B D0 49 0F 44 FF 48 89 78 10 0F 84 ?? ?? ?? ?? E8 ?? ?? ?? ?? 4C 89 7C 24 30",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.object-find"
+      ]
+    },
+    "ue5.AssetRegistry.GetDerivedClassNames": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 D8 48 81 EC 28 01 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 45 10 33 C0 4C 89 4C 24 48 48 8B F9 48 89 44 24 60 48 81 C1 48 09 00 00 48 89 44 24 68 48 89 45 80 44 8B F8 89 45 88 4C 8B EA 89 45 94 48 89 45 A0 89 45 A8 48 89 45 B0 48 89 45 B8 48 89 45 D0 89 45 D8 89 45 E4 48 89 45 F0 89 45 F8 4C 89 44 24 50 C7 45 8C 80 00 00 00",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.assets"
+      ]
+    },
+    "ue5.FMemory.Free": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 85 C9 74 ?? 53 48 83 EC 20 48 8B D9 48 8B 0D ?? ?? ?? ?? 48 85 C9 75 ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 8B 01 48 8B D3 FF 50 48 48 83 C4 20 5B C3",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.assets"
+      ]
+    },
+    "ue5.StringTableRegistry": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 83 EC 28 65 48 8B 04 25 58 00 00 00 8B 0D ?? ?? ?? ?? BA CC 14 00 00 48 8B 0C C8 8B 04 0A 39 05 ?? ?? ?? ?? 7F ?? 48 8D 05 ?? ?? ?? ?? 48 83 C4 28 C3 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 83 3D ?? ?? ?? ?? FF 75 ?? 48 8D 0D ?? ?? ?? ?? FF 15 ?? ?? ?? ?? BA A0 0F 00 00 48 8D 0D ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 66 0F 6F 05 ?? ?? E9 07 48 8D 0D ?? ?? ?? ?? 33 C0 66 0F 7F 05 ?? ?? ED 0A 48 89 05 ?? ?? ?? ?? 48 89 05 ?? ?? ?? ?? 48 89 05 ?? ?? ?? ??",
+      "resolve": {
+        "kind": "rip-rel32",
+        "offset": 42,
+        "instructionSize": 46
+      },
+      "validators": [
+        "address-in-module",
+        "readable"
+      ],
+      "requiredBy": [
+        "backlane.ue5.ftext"
+      ]
+    },
+    "ue5.AActorProcessEvent": {
+      "module": "SilverPalaceClient-Win64-Shipping.exe",
+      "section": ".std",
+      "pattern": "48 89 5C 24 10 48 89 6C 24 18 57 48 83 EC 20 F7 82 B0 00 00 00 00 04 00 00 49 8B E8 48 8B DA 48 8B F9 75 ?? 83 7A 68 00 74 ?? 48 89 74 24 30 0F B6 35 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 85 C0 74 ?? 48 8B C8 E8 ?? ?? ?? ?? 84 C0 75 ?? 40 84 F6 75 ?? 8B 47 08 C1 E8 04 A8 01 74 ?? 80 3D ?? ?? ?? ?? 00 75 ?? 4C 8B C5 48 8B D3 48 8B CF E8 ?? ?? ?? ?? 48 8B 74 24 30 48 8B 5C 24 38 48 8B 6C 24 40",
+      "resolve": {
+        "kind": "direct"
+      },
+      "validators": [
+        "address-in-module",
+        "executable",
+        "function-prologue-v1"
+      ],
+      "requiredBy": [
+        "backlane.ue5.actor-process-event"
+      ]
+    }
+  },
+  "features": {
+    "ue5.framework": [
+      "ue5.GameTick"
+    ],
+    "ue5.names": [
+      "ue5.FNamePool"
+    ],
+    "ue5.objects": [
+      "ue5.GObjects",
+      "ue5.GameTick"
+    ],
+    "ue5.world": [
+      "ue5.GWorld",
+      "ue5.GameTick"
+    ],
+    "ue5.actors": [
+      "ue5.GWorld",
+      "ue5.GameTick",
+      "ue5.FNamePool"
+    ],
+    "ue5.functions": [
+      "ue5.GObjects",
+      "ue5.GameTick",
+      "ue5.FNamePool"
+    ],
+    "ue5.process-event": [
+      "ue5.ProcessEvent",
+      "ue5.ProcessEvent.Arguments",
+      "ue5.ProcessEvent.Frame",
+      "ue5.ProcessEvent.Dispatch",
+      "ue5.UFunction.Invoke",
+      "ue5.ProcessEvent.OutParms"
+    ],
+    "ue5.ftext": [
+      "ue5.FTextData.GetDisplayString",
+      "ue5.FTextDataStringTableEntry.GetSharedDisplayString",
+      "ue5.StringTableRegistry",
+      "ue5.FStringTableReference.GetSharedDisplayString"
+    ],
+    "ue5.object-find": [
+      "ue5.StaticFindObject",
+      "ue5.StaticFindObjectImplementation"
+    ],
+    "ue5.assets": [
+      "ue5.AssetRegistry.GetDerivedClassNames",
+      "ue5.FMemory.Free"
+    ],
+    "ue5.actor-process-event": [
+      "ue5.AActorProcessEvent",
+      "ue5.ProcessEvent"
+    ]
+  },
+  "optionalFeatures": [
+    "ue5.world",
+    "ue5.actors",
+    "ue5.functions",
+    "ue5.process-event",
+    "ue5.ftext",
+    "ue5.object-find",
+    "ue5.assets",
+    "ue5.actor-process-event"
+  ],
+  "featureLayoutValidators": {
+    "ue5.names": [
+      "ue5-names-layout-v1"
+    ],
+    "ue5.actors": [
+      "ue5-actors-reflection-v1"
+    ],
+    "ue5.functions": [
+      "ue5-functions-reflection-v1"
+    ],
+    "ue5.process-event": [
+      "ue5-process-event-abi-v1"
+    ],
+    "ue5.ftext": [
+      "ue5-ftext-layout-v1"
+    ],
+    "ue5.object-find": [
+      "ue5-static-find-object-abi-v1"
+    ],
+    "ue5.assets": [
+      "ue5-assets-abi-v1"
+    ],
+    "ue5.actor-process-event": [
+      "ue5-actor-process-event-abi-v1"
+    ]
+  },
+  "featureDependencies": {
+    "ue5.objects": [
+      "ue5.framework"
+    ],
+    "ue5.world": [
+      "ue5.framework"
+    ],
+    "ue5.actors": [
+      "ue5.world",
+      "ue5.names"
+    ],
+    "ue5.functions": [
+      "ue5.objects",
+      "ue5.names"
+    ],
+    "ue5.process-event": [
+      "ue5.framework"
+    ],
+    "ue5.ftext": [
+      "ue5.names"
+    ],
+    "ue5.object-find": [
+      "ue5.objects"
+    ],
+    "ue5.assets": [
+      "ue5.names",
+      "ue5.object-find",
+      "ue5.process-event"
+    ],
+    "ue5.actor-process-event": [
+      "ue5.process-event"
+    ]
+  },
+  "layout": {
+    "names.blocksOffset": 16,
+    "names.blockBits": 16,
+    "names.entryStride": 2,
+    "names.headerLengthShift": 6,
+    "objects.itemsOffset": 0,
+    "objects.maxCountOffset": 16,
+    "objects.countOffset": 20,
+    "objects.maxChunksOffset": 24,
+    "objects.numChunksOffset": 28,
+    "objects.chunkCountSize": 4,
+    "objects.chunkSize": 65536,
+    "objects.itemStride": 24,
+    "objects.objectOffset": 0,
+    "objects.serialOffset": 16,
+    "object.flags": 8,
+    "object.internalIndex": 12,
+    "object.class": 16,
+    "object.nameOffset": 24,
+    "object.outer": 32,
+    "world.persistentLevel": 48,
+    "level.actors": 160,
+    "ustruct.superStruct": 64,
+    "ustruct.children": 72,
+    "ustruct.propertyLink": 112,
+    "ufield.next": 40,
+    "uclass.classDefaultObject": 272,
+    "ufunction.flags": 176,
+    "ufunction.numParms": 180,
+    "ufunction.parmsSize": 182,
+    "ufunction.returnValueOffset": 184,
+    "ufunction.execFunction": 216,
+    "ffield.class": 8,
+    "ffield.next": 24,
+    "ffield.name": 32,
+    "ffieldClass.name": 0,
+    "fproperty.arrayDim": 48,
+    "fproperty.elementSize": 52,
+    "fproperty.flags": 56,
+    "fproperty.offsetInternal": 68,
+    "fproperty.propertyLinkNext": 72,
+    "fstructProperty.struct": 112,
+    "fobjectProperty.propertyClass": 112,
+    "farrayProperty.inner": 120,
+    "fclassProperty.metaClass": 120,
+    "fboolProperty.fieldSize": 112,
+    "fboolProperty.byteOffset": 113,
+    "fboolProperty.byteMask": 114,
+    "fboolProperty.fieldMask": 115,
+    "processEvent.argumentsOffset": 48,
+    "processEvent.frameOffset": 524,
+    "processEvent.dispatchOffset": 872,
+    "processEvent.invokeCallOffset": 906,
+    "processEvent.outParmsOffset": 658,
+    "objectFind.implementationCallOffset": 76,
+    "ftext.textData": 0,
+    "ftextData.textSource": 40,
+    "ftextData.displayStringGetter": 40,
+    "ftextData.sharedDisplayStringGetter": 48,
+    "ftextData.sharedDisplayString": 56,
+    "ftextData.stringTableReference": 16,
+    "ftextStringTableReference.tableId": 16,
+    "ftextStringTableReference.keyId": 24,
+    "ftextStringTableReference.keySize": 8,
+    "ftextStringTableReference.cachedDisplayString": 64,
+    "ftext.tableGetterCallOffset": 32,
+    "sharedString.value": 8,
+    "stringTable.entries": 48,
+    "stringTableEntry.sourceString": 16,
+    "stringTable.mapElementStride": 32,
+    "stringTable.mapValue": 8,
+    "stringTable.entryElementStride": 40,
+    "stringTable.entryValue": 16,
+    "fstring.data": 0,
+    "fstring.count": 8,
+    "fstring.capacity": 12,
+    "dataTable.rowMapData": 0,
+    "dataTable.rowMapNum": 8,
+    "dataTable.rowMapMax": 12,
+    "dataTable.rowMapNumFree": 52,
+    "dataTable.rowMapInlineFlags": 16,
+    "dataTable.rowMapFlagsData": 32,
+    "dataTable.rowMapFlagsNum": 40,
+    "dataTable.rowMapFlagsMax": 44,
+    "assets.pathSize": 16,
+    "assets.setSize": 80,
+    "assets.setElementStride": 24,
+    "assets.setFlags": 16,
+    "assets.setHeapFlags": 32,
+    "assets.setFlagCount": 40,
+    "assets.setFlagCapacity": 44,
+    "assets.setFirstFree": 48,
+    "assets.setFreeCount": 52,
+    "assets.setHeapHash": 64,
+    "assets.setHashSize": 72,
+    "assets.setInlineFlagBits": 128,
+    "assets.derivedClassesVtableSlot": 280,
+    "ftext.referenceCacheCheckOffset": 60,
+    "ftext.tableReferenceLoadOffset": 10,
+    "actorProcessEvent.baseCallOffset": 109
+  }
+}

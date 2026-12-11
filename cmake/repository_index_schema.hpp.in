@@ -1,0 +1,9 @@
+#pragma once
+
+#include <string_view>
+
+namespace backlane::detail {
+inline constexpr std::string_view kRepositoryIndexSchemaJson = R"BACKLANE_SCHEMA(
+@BACKLANE_REPOSITORY_INDEX_SCHEMA_JSON@
+)BACKLANE_SCHEMA";
+}  // namespace backlane::detail

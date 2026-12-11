@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "game": "sp",
+  "module": "SilverPalaceClient-Win64-Shipping.exe",
+  "section": ".std",
+  "contract": "ue-encryption-key-query-v1",
+  "layout": {
+    "manager.addressInstruction": 41,
+    "manager.guardInstruction": 33
+  },
+  "symbols": [
+    {
+      "name": "manager-get",
+      "candidates": [
+        {
+          "pattern": "0F 57 C0 0F 11 44 24 30 0F 11 44 24 40 E8 ?? ?? ?? ?? 4C 8D 44 24 30 48 8B D3 48 8B C8 E8 ?? ?? ?? ?? 84 C0 0F 85 ?? ?? ?? ?? 8B 43 0C 0B 43 08 0B 43 04 0B 03 75 ?? E8 ?? ?? ?? ?? 83 78 08 00 74 ?? 48 8B 08 48 85 C9 74 ?? 48 8B 01 FF 50 30 84 C0 74 ??",
+          "callOffset": 13,
+          "entry": "40 53 48 83 EC 20 65 48 8B 04 25 58 00 00 00",
+          "values": {}
+        }
+      ]
+    },
+    {
+      "name": "try-get-key",
+      "candidates": [
+        {
+          "pattern": "0F 57 C0 0F 11 44 24 30 0F 11 44 24 40 E8 ?? ?? ?? ?? 4C 8D 44 24 30 48 8B D3 48 8B C8 E8 ?? ?? ?? ?? 84 C0 0F 85 ?? ?? ?? ?? 8B 43 0C 0B 43 08 0B 43 04 0B 03 75 ?? E8 ?? ?? ?? ?? 83 78 08 00 74 ?? 48 8B 08 48 85 C9 74 ?? 48 8B 01 FF 50 30 84 C0 74 ??",
+          "callOffset": 29,
+          "entry": "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 48 83 EC 20 48 8B D9 49 8B F8 B9 01 00 00 00",
+          "values": {}
+        }
+      ]
+    }
+  ]
+}

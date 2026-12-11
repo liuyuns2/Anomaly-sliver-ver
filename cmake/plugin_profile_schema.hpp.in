@@ -1,0 +1,7 @@
+#pragma once
+#include <string_view>
+
+namespace backlane::detail {
+inline constexpr std::string_view kPluginProfileSchemaJson =
+    R"BACKLANE_SCHEMA(@BACKLANE_PLUGIN_PROFILE_SCHEMA_JSON@)BACKLANE_SCHEMA";
+}

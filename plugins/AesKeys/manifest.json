@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "id": "backlane.aes-keys",
+  "name": "AES Keys",
+  "description": "Collects registered Silver Palace resource encryption keys, exports GUID/key mappings, and reports missing or invalid keys per local container.",
+  "author": "Backlane",
+  "license": "AGPL-3.0-only",
+  "audience": "developer",
+  "version": "1.0.0",
+  "entry": "plugin.dll",
+  "api": {"major": 1, "minMinor": 0, "maxMinor": 0},
+  "games": ["sp"],
+  "builds": ["sp-*"],
+  "loadPhase": "game-ready",
+  "services": [
+    {"id": "backlane.core", "minVersion": 1},
+    {"id": "backlane.ui", "minVersion": 1},
+    {"id": "backlane.localization", "minVersion": 1},
+    {"id": "backlane.scheduler", "minVersion": 1},
+    {"id": "backlane.storage", "minVersion": 1},
+    {"id": "backlane.profile", "minVersion": 1},
+    {"id": "backlane.json", "minVersion": 1},
+    {"id": "backlane.interop.signature", "minVersion": 1}
+  ],
+  "capabilities": ["ui", "scheduler", "storage", "json", "interop-signature", "memory-read"]
+}

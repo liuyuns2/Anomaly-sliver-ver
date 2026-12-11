@@ -1,0 +1,10 @@
+#pragma once
+
+#include <string_view>
+
+namespace backlane::detail {
+
+inline constexpr std::string_view kEmbeddedEnglishHostCatalog =
+@BACKLANE_HOST_EN_US_CATALOG_LITERALS@;
+
+}  // namespace backlane::detail

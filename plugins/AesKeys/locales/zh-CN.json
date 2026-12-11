@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "messages": {
+    "window.title": "AES 密钥",
+    "plugin.description": "采集 Silver Palace 已注册的资源密钥，导出 GUID 与密钥映射，逐包列出缺失或验证失败的密钥",
+    "label.scope": "采集本地 PAK/IoStore 容器所需密钥，包含已下载资源",
+    "label.summary": "资源包：{0} | 密钥 GUID：{1} | 不同密钥：{2}",
+    "label.coverage": "验证通过：{0} | 缺少密钥：{1} | 未加密：{2}",
+    "label.missing_guids": "缺少密钥的 GUID：{0}",
+    "label.remote_source": "远程资源密钥在账号登录后、角色进入世界前下发",
+    "label.errors": "未验证：{0} | 密钥无效：{1} | 读取/格式/扫描错误：{2}",
+    "label.provider_error": "密钥查询不可用：{0}",
+    "label.export_error": "导出/采集错误：{0}",
+    "label.output": "输出目录：Backlane/state/plugins/backlane.aes-keys/",
+    "label.files": "aes-keys.json | aes-report.json | missing-keys.csv",
+    "label.polling": "每秒检查缺失密钥，每 30 秒重新扫描本地资源",
+    "label.unresolved": "需要处理的资源包（缺少密钥的排在前面）",
+    "label.package": "{0} | {1} | GUID：{2}",
+    "label.detail": "详情：{0}",
+    "action.refresh": "重新扫描资源并重试密钥查询",
+    "action.export": "导出密钥和资源包报告",
+    "status.collecting": "正在采集并验证资源索引…",
+    "status.complete": "发现的本地容器均已验证通过或未加密",
+    "status.partial": "采集尚不完整，请查看下方未解决的资源包",
+    "status.exported": "导出已保存，采集到新密钥时会自动更新",
+    "status.missing": "缺少密钥",
+    "status.invalid": "密钥验证失败",
+    "status.unverified": "已采集密钥，缺少可验证索引",
+    "status.error": "读取或格式错误"
+  }
+}

@@ -1,0 +1,10 @@
+#pragma once
+
+#include <string_view>
+
+namespace backlane::generated {
+
+inline constexpr std::string_view kSourceCommit{"@BACKLANE_SOURCE_COMMIT@"};
+inline constexpr bool kSourceDirty = @BACKLANE_SOURCE_DIRTY@;
+
+}  // namespace backlane::generated
